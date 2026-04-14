@@ -50,13 +50,19 @@ Li & Wang, *Pseudospectral methods for computing the multiple solutions of
 the Lane-Emden equation*, JCP 255 (2013), provides the exact disk spectral
 infrastructure we need:
 
-* **Basis** (Shen 1997 III / Fourier-Legendre pseudospectral):
-  - k = 0 angular mode: radial basis `ψ_j(r) = L_j(r) − L_{j+1}(r)`,
-    j = 0, …, N − 1
+* **Basis** (Shen 1997 III / Fourier-Legendre pseudospectral, paper §3.2
+  notation):
+  - k = 0 angular mode: radial basis `φ_j(r) = L_j(r) − L_{j+1}(r)`,
+    j = 0, …, N − 1. Vanishes at r = 1 only (no pole constraint needed for
+    a purely radial term).
   - k ≥ 1 angular modes (`sin kθ`, `cos kθ`): radial basis
-    `φ_j(r) = L_j(r) − L_{j+2}(r)`, j = 0, …, N − 2
-  - The different radial bases by angular mode implicitly enforce the pole
-    condition.
+    `ψ_j(r) = L_j(r) − L_{j+2}(r)`, j = 0, …, N − 2. Vanishes at both r = 0
+    and r = 1, which implicitly enforces the pole condition for non-axisymmetric
+    modes.
+  - The Li-Wang reference MATLAB code names these the opposite way: its
+    `psi1` is our `φ` (paper's φ), and its `psi` is our `ψ` (paper's ψ).
+    We follow the paper; cross-reference notes live in module header
+    comments where relevant.
 * **Closed-form sparse matrices** (eqs. 3.4–3.9 of the paper, also implemented
   verbatim in `amd.m` lines 22–76): A, A1, B, C, C1 encode the r-weighted
   inner products needed for the Laplacian on the disk.
@@ -160,8 +166,10 @@ Returns a struct `B` with:
 * `B.N`, `B.M` — truncation parameters (radial, angular one-sided)
 * `B.rtx(1:N+1)`, `B.wtx(1:N+1)` — Gauss-Legendre nodes and weights on [0,1]
 * `B.rty(1:4M+1)`, `B.wty` — angular quadrature nodes (equispaced) and weight
-* `B.psi (N−1, N+1)` — `ψ_j(r_q)` for k = 0 radial mode
-* `B.phi (N−1, N+1)` — `φ_j(r_q)` for k ≥ 1 radial modes
+* `B.phi (N,   N+1)` — `φ_j(r_q) = L_j(r_q) − L_{j+1}(r_q)` for k = 0 mode
+  (paper §3.2)
+* `B.psi (N−1, N+1)` — `ψ_j(r_q) = L_j(r_q) − L_{j+2}(r_q)` for k ≥ 1 modes
+  (paper §3.2)
 * `B.le (N+1, N+1)` — Legendre polynomial values at nodes (used downstream)
 
 ### 6.2 `disk_matrices(B)`
@@ -376,3 +384,5 @@ Acceptance: a side-by-side table and plot that can drop into the paper's
 ## 12. Change log
 
 * 2026-04-14 v0.1 — initial draft.
+* 2026-04-14 v0.2 — swap φ/ψ to match Li-Wang paper §3.2 notation; add
+  explicit mapping note to the Li-Wang MATLAB code's `psi1`/`psi` naming.
