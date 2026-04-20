@@ -1,0 +1,14 @@
+function results = run_all_tests()
+% RUN_ALL_TESTS Execute every MATLAB function test under disk_u0_anchor/tests.
+%   results = RUN_ALL_TESTS() calls matlab.unittest.TestRunner on all
+%   test_*.m files in this directory. Returns the TestResult array.
+%
+%   Usage (from MATLAB):
+%       >> cd <worktree>/disk_u0_anchor/tests
+%       >> run_all_tests
+    here  = fileparts(mfilename('fullpath'));
+    suite = matlab.unittest.TestSuite.fromFolder(here);
+    runner = matlab.unittest.TestRunner.withTextOutput('OutputDetail', 3);
+    results = runner.run(suite);
+    disp(table(results));
+end
