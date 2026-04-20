@@ -12,7 +12,7 @@
 
 **Note on scope:** This plan covers Phase 1 only. Phase 2 (Monge-Ampère + u0-anchor) and Phase 3 (Li-Wang bifurcation baseline) will each get their own plan after Phase 1 lands and its results are reviewed.
 
-**Note on execution environment:** The plan author cannot run MATLAB. Every test command below is what the *executor* (human or agent with MATLAB access) should run from the MATLAB command window unless stated otherwise.
+**Note on execution environment:** MATLAB R2025a is installed at `D:\MATLAB\R2025a\bin\matlab.exe`. All tests and demos in this plan are driven from bash via `matlab -batch "..."` (see the "MATLAB execution" section below). Any agent or human executor with shell access to this worktree can run them end-to-end; no MATLAB command window is required.
 
 ---
 
@@ -81,6 +81,46 @@ Each file has a single responsibility. Helpers under `basis/helpers/` can be cha
   - Li-Wang `amd.m` names these `psi1` and `psi` respectively; cross-reference when needed.
 * **MATLAB indexing**: 1-based. Formulas use paper's 0-based j, so in code j = i - 1 where i is the MATLAB row index.
 * **Every function file starts with a header comment** stating purpose, inputs, outputs, and the paper/amd.m reference location. Keep it to ≤ 15 lines.
+
+### MATLAB execution (bash driver pattern)
+
+All MATLAB invocations in this plan use `-batch` from bash. Treat the following as the canonical form — do not open a MATLAB GUI or call `runtests` interactively:
+
+```bash
+"D:/MATLAB/R2025a/bin/matlab.exe" -batch "<matlab-code>"
+```
+
+**Conventions for `<matlab-code>`:**
+
+1. Always `addpath(genpath('disk_u0_anchor'))` first so helpers, basis, matrix, and test files are all discoverable from the worktree root.
+2. For a single test file, use `results = runtests('test_<name>'); assertSuccess(results);`. `assertSuccess` throws if any assertion failed, which makes MATLAB exit with a non-zero code and surfaces the failure to bash's `&&` chain.
+3. For the full suite, use `results = runtests('disk_u0_anchor/tests'); assertSuccess(results);`.
+4. For demos, call the demo function directly (e.g., `phase1_laplace_eig_demo;`). The demo is responsible for `error()`-ing on mismatch.
+5. No `exit` is needed — `-batch` exits automatically when the code block finishes, and a runtime error (including `assertSuccess` failing) propagates as a non-zero exit code.
+
+**Startup cost:** each `matlab -batch` invocation takes ~20–30s to launch. When running several related tests, batch them in a single `-batch` call rather than one-per-file.
+
+**Quoting on Windows bash:** always wrap the matlab path in double quotes (`"D:/MATLAB/..."`) and use forward slashes in the path. The code inside `-batch "..."` uses single quotes for strings (`addpath('...')`).
+
+Canonical snippet for copy-paste into task steps:
+
+```bash
+"D:/MATLAB/R2025a/bin/matlab.exe" -batch "addpath(genpath('disk_u0_anchor')); addpath(genpath('research_u0_multisolve/liwang_reference')); results = runtests('test_NAME'); assertSuccess(results);"
+```
+
+**Translation rule (read before executing any later task).** The test-run steps in Tasks 3–16 are written in the shorthand
+
+```matlab
+>> runtests('test_X')
+```
+
+for readability. The executor must translate each such line into the canonical bash form above (substituting `test_X` for `test_NAME`) and run it from the worktree root. Do **not** interpret the shorthand literally as a command-window session. The very first `addpath(genpath('disk_u0_anchor'))` / `cd` snippet at the start of Task 3 is similarly shorthand — the bash form is self-contained and includes both `addpath` calls, so no prior setup is needed and nothing persists between invocations.
+
+For steps that run a **demo** (Task 15 P1 demo, Task 16 Li-Wang cross-check), the executor uses the same bash wrapper with the demo function invocation in place of `runtests`:
+
+```bash
+"D:/MATLAB/R2025a/bin/matlab.exe" -batch "addpath(genpath('disk_u0_anchor')); addpath(genpath('research_u0_multisolve/liwang_reference')); phase1_laplace_eig_demo;"
+```
 
 ---
 
