@@ -1,0 +1,35 @@
+function B = disk_basis_build(N, M)
+%DISK_BASIS_BUILD Assemble the Fourier-Legendre disk basis struct.
+%   B = DISK_BASIS_BUILD(N, M) constructs all quadrature nodes, Legendre
+%   tables, and radial basis evaluations needed downstream by
+%   disk_matrices and the Phase 1 eigenvalue driver.
+%
+%   Inputs:
+%       N — radial truncation (per Li-Wang, paper §3.2)
+%       M — angular half-truncation; total angular basis size = 2M+1
+%
+%   Output struct fields:
+%       B.N, B.M
+%       B.r_nodes(1:N+1), B.r_weights(1:N+1)        — GL on [0,1]
+%       B.theta_nodes(1:4M+1), B.theta_weight       — equispaced, 4M+1 nodes
+%       B.legendre_at_r (N+1 x N+1)                 — L_j(r_q)
+%       B.phi_at_r      (N   x N+1)                 — phi_j(r_q), k=0
+%       B.psi_at_r      (N-1 x N+1)                 — psi_j(r_q), k>=1
+%
+%   Reference: Li-Wang 2013 §3.2; amd.m lines 5–45 (with radial nodes
+%   shifted to [0,1] per amd_gjf.m convention).
+    if N < 3
+        error('disk_basis_build:N', 'N must be >= 3.');
+    end
+    if M < 1
+        error('disk_basis_build:M', 'M must be >= 1.');
+    end
+    [B.r_nodes, B.r_weights] = gauss_legendre_01(N+1);
+    B.N = N;
+    B.M = M;
+    B.theta_nodes   = (2*pi/(4*M+1)) * (0:4*M).';
+    B.theta_weight  = 2*pi/(4*M+1);
+    B.legendre_at_r = legendre_at_nodes(N,   B.r_nodes);
+    B.phi_at_r      = disk_basis_phi   (N,   B.r_nodes);
+    B.psi_at_r      = disk_basis_psi   (N,   B.r_nodes);
+end
