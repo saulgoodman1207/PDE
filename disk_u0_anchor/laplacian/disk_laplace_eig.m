@@ -16,10 +16,14 @@ function [lambdas, vectors] = disk_laplace_eig(B, Mat, k_requested)
 %       C                  for m >= 1
 %       C1                 for m  = 0
 %
-%   The 1/4 factor is the radial Jacobian from r = (xi+1)/2 (Legendre on
-%   [-1,1] mapped to [0,1]). See amd.m lines 77-106 (stiffness fja),
-%   165-178 (mass fj3), and 385 ((mu+lemda0)/4 * fj3 * x).
-    N = B.N; %#ok<NASGU>
+%   The 1/4 factor is the radial Jacobian from the affine map
+%   r = (xi+1)/2 (Legendre on [-1,1] mapped to the disk's [0,1]): the
+%   Laplacian in the xi coordinate picks up a factor of 4 relative to
+%   the r coordinate, so the Dirichlet -Delta eigenvalues on the unit
+%   disk are 4 x the eigenvalues of the assembled (xi-space) pencil.
+%   See amd.m lines 77-106 (stiffness fja) and 165-178 (mass fj3) for
+%   the block assembly; line 385 ((mu+lemda0)/4 * fj3 * x) confirms the
+%   same 1/4 scaling appears in amd.m's Newton residual.
     M = B.M;
     K_blocks    = cell(1, 2*M + 1);
     Mass_blocks = cell(1, 2*M + 1);

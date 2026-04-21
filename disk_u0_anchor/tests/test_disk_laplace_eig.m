@@ -33,6 +33,10 @@ function test_first_five_unique_eigenvalues_match_paper(tc)
     B   = disk_basis_build(20, 30);
     Mat = disk_matrices(B);
     [lambdas, ~] = disk_laplace_eig(B, Mat, 16);
+    % Tolerance choice: degenerate sin/cos pairs come out within O(1e-12)
+    % from eig(); adjacent distinct eigenvalues differ by >= 8.9 (the gap
+    % between 5.78 and 14.68). 1e-6 safely merges the pairs without
+    % merging any distinct pair.
     unique_vals = uniquetol(lambdas, 1e-6);
     verifyEqual(tc, unique_vals(1:5), expected, 'RelTol', 1e-6);
 end

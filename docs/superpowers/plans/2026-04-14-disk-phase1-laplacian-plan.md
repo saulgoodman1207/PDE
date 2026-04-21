@@ -1414,6 +1414,10 @@ function test_first_five_unique_eigenvalues_match_paper(tc)
     B   = disk_basis_build(20, 30);
     Mat = disk_matrices(B);
     [lambdas, ~] = disk_laplace_eig(B, Mat, 16);
+    % Tolerance choice: degenerate sin/cos pairs come out within O(1e-12)
+    % from eig(); adjacent distinct eigenvalues differ by >= 8.9 (the gap
+    % between 5.78 and 14.68). 1e-6 safely merges the pairs without
+    % merging any distinct pair.
     unique_vals = uniquetol(lambdas, 1e-6);
     verifyEqual(tc, unique_vals(1:5), expected, 'RelTol', 1e-6);
 end
@@ -1450,10 +1454,14 @@ function [lambdas, vectors] = disk_laplace_eig(B, Mat, k_requested)
 %       C                  for m >= 1
 %       C1                 for m  = 0
 %
-%   The 1/4 factor is the radial Jacobian from r = (xi+1)/2 (Legendre on
-%   [-1,1] mapped to [0,1]). See amd.m lines 77-106 (stiffness fja),
-%   165-178 (mass fj3), and 385 ((mu+lemda0)/4 * fj3 * x).
-    N = B.N; %#ok<NASGU>
+%   The 1/4 factor is the radial Jacobian from the affine map
+%   r = (xi+1)/2 (Legendre on [-1,1] mapped to the disk's [0,1]): the
+%   Laplacian in the xi coordinate picks up a factor of 4 relative to
+%   the r coordinate, so the Dirichlet -Delta eigenvalues on the unit
+%   disk are 4 x the eigenvalues of the assembled (xi-space) pencil.
+%   See amd.m lines 77-106 (stiffness fja) and 165-178 (mass fj3) for
+%   the block assembly; line 385 ((mu+lemda0)/4 * fj3 * x) confirms the
+%   same 1/4 scaling appears in amd.m's Newton residual.
     M = B.M;
     K_blocks    = cell(1, 2*M + 1);
     Mass_blocks = cell(1, 2*M + 1);
