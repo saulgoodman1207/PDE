@@ -1366,7 +1366,9 @@ git commit -m "feat(disk): disk_matrices top-level Laplacian struct"
 
 ## Task 14: Laplacian eigenvalue driver
 
-Port Li-Wang `amd.m` lines 77–125 verbatim (vectorized). We assemble the block-diagonal operator over angular modes (sin kθ for k=1..M, cos 0θ, cos kθ for k=1..M) and compute its eigenvalues via MATLAB `eig`.
+Solve the Dirichlet -Δ eigenvalue problem on the unit disk via the block-diagonal **generalized** eigenvalue problem `K v = (λ/4) · Mass · v` assembled from Li-Wang's radial matrices. The `/4` factor comes from the radial affine map `r = (ξ+1)/2` used by the Legendre basis, matching amd.m's residual scaling on line 385: `(mu+lemda0)/4 * fj3 * x` (where `fj3` is the mass matrix `Mass`).
+
+**Plan correction note** (2026-04-21): the earlier draft computed `eig(K)` directly (stiffness only, no mass matrix, no /4 scaling). That formulation is algebraically incompatible with the paper's Bessel-zero-squared eigenvalues — even amd.m itself uses the mass matrix (fj3) and /4 scaling in its residual. The Step 14.1 test asserts paper values, so the driver must use the generalized eigenvalue problem.
 
 **Files:**
 - Create: `disk_u0_anchor/laplacian/disk_laplace_eig.m`
@@ -1398,19 +1400,22 @@ function test_first_eigenvalue_matches_paper(tc)
     verifyEqual(tc, lambdas(1), 5.7831859629, 'RelTol', 1e-6);
 end
 
-function test_first_five_eigenvalues_match_paper(tc)
-    % Figs. 3.1-3.2 captions list:
-    %   5.7831859629    O(2)
-    %   14.6819706421   Gamma_1
-    %   26.3746164272   Gamma_d
-    %   30.4712623437   O(2)
-    %   40.7064658182   D_3
+function test_first_five_unique_eigenvalues_match_paper(tc)
+    % Figs. 3.1-3.2 captions list symmetry-class representatives:
+    %   5.7831859629    O(2)        (non-degenerate, k=0, first radial)
+    %   14.6819706421   Gamma_1     (2-fold, k=1)
+    %   26.3746164272   Gamma_d     (2-fold, k=2)
+    %   30.4712623437   O(2)        (non-degenerate, k=0, second radial)
+    %   40.7064658182   D_3         (2-fold, k=3)
+    % The algebraic spectrum has 2-fold degeneracy for k>=1 (sin/cos pair),
+    % so we dedupe before comparing against the paper's unique list.
     expected = [5.7831859629; 14.6819706421; 26.3746164272; ...
                 30.4712623437; 40.7064658182];
     B   = disk_basis_build(20, 30);
     Mat = disk_matrices(B);
-    [lambdas, ~] = disk_laplace_eig(B, Mat, 5);
-    verifyEqual(tc, lambdas(:), expected, 'RelTol', 1e-6);
+    [lambdas, ~] = disk_laplace_eig(B, Mat, 16);
+    unique_vals = uniquetol(lambdas, 1e-6);
+    verifyEqual(tc, unique_vals(1:5), expected, 'RelTol', 1e-6);
 end
 ```
 
@@ -1429,43 +1434,53 @@ Create `disk_u0_anchor/laplacian/disk_laplace_eig.m`:
 ```matlab
 function [lambdas, vectors] = disk_laplace_eig(B, Mat, k_requested)
 %DISK_LAPLACE_EIG Smallest Dirichlet -Delta eigenvalues on the unit disk.
-%   [lambdas, vectors] = DISK_LAPLACE_EIG(B, Mat, k_requested) assembles
-%   the Fourier-Legendre stiffness matrix from Li-Wang matrices
-%   (Mat.A, Mat.A1, Mat.B) per amd.m lines 77–108, calls eig, and
-%   returns the k_requested smallest-magnitude eigenvalues in ascending
-%   order. `vectors` is the (stiffness-basis) coefficient matrix of
-%   corresponding eigenvectors (columns).
+%   [lambdas, vectors] = DISK_LAPLACE_EIG(B, Mat, k_requested) solves the
+%   block-diagonal generalized eigenvalue problem
 %
-%   The assembled matrix is block-diagonal across (2M+1) angular modes,
-%   indexed sin(m theta) for m=1..M, cos(0*theta) for the middle slot,
-%   cos(m theta) for m=1..M. The block at angular mode |m| is
+%       K v = (lambda/4) * Mass * v
+%
+%   assembled from Li-Wang's radial matrices. Returns the k_requested
+%   smallest eigenvalues (with multiplicity) in ascending order and, if
+%   requested, their coefficient eigenvectors as columns of `vectors`.
+%
+%   Stiffness block at angular mode |m|:
 %       A  + m^2 * B       for m >= 1
 %       A1                 for m  = 0
+%   Mass block at angular mode |m|:
+%       C                  for m >= 1
+%       C1                 for m  = 0
 %
-%   Faithful port of amd.m lines 77–125 but vectorized via blkdiag.
-    N = B.N;
+%   The 1/4 factor is the radial Jacobian from r = (xi+1)/2 (Legendre on
+%   [-1,1] mapped to [0,1]). See amd.m lines 77-106 (stiffness fja),
+%   165-178 (mass fj3), and 385 ((mu+lemda0)/4 * fj3 * x).
+    N = B.N; %#ok<NASGU>
     M = B.M;
-    blocks = cell(1, 2*M + 1);
+    K_blocks    = cell(1, 2*M + 1);
+    Mass_blocks = cell(1, 2*M + 1);
     % sin(m theta), m = 1..M
     for m = 1:M
-        blocks{m} = Mat.A + (m^2) * Mat.B;
+        K_blocks{m}    = Mat.A + (m^2) * Mat.B;
+        Mass_blocks{m} = Mat.C;
     end
     % cos(0 theta)
-    blocks{M+1} = Mat.A1;
+    K_blocks{M+1}    = Mat.A1;
+    Mass_blocks{M+1} = Mat.C1;
     % cos(m theta), m = 1..M
     for m = 1:M
-        blocks{M+1+m} = Mat.A + (m^2) * Mat.B;
+        K_blocks{M+1+m}    = Mat.A + (m^2) * Mat.B;
+        Mass_blocks{M+1+m} = Mat.C;
     end
-    K = blkdiag(blocks{:});
+    K    = blkdiag(K_blocks{:});
+    Mass = blkdiag(Mass_blocks{:});
 
-    d = eig(full(K));
-    [sorted_abs, idx] = sort(abs(d));                       %#ok<ASGLU>
-    d_sorted = d(idx);
-    lambdas = d_sorted(1:k_requested);
-
-    if nargout > 1
-        [V, D] = eig(full(K));
-        [~, idx] = sort(abs(diag(D)));
+    if nargout <= 1
+        d = eig(full(K), full(Mass));
+        sorted = sort(real(d));
+        lambdas = 4 * sorted(1:k_requested);
+    else
+        [V, D] = eig(full(K), full(Mass));
+        [sorted, idx] = sort(real(diag(D)));
+        lambdas = 4 * sorted(1:k_requested);
         vectors = V(:, idx(1:k_requested));
     end
 end
@@ -1477,13 +1492,14 @@ end
 >> runtests('test_disk_laplace_eig')
 ```
 
-Expected: 3/3 PASS.
+Expected: 3/3 PASS. Runtime: ~60-90s because N=20, M=30 builds a ~1159-dim dense generalized eigenproblem.
 
-**If the eigenvalues do not match** (relative error > 1e-6), this is the Phase 1 debugging choke point. Most likely root cause: assembly conventions differ from `amd.m`. Recovery path:
+**If the eigenvalues do not match** (relative error > 1e-6), recovery path:
 
 1. Load `research_u0_multisolve/liwang_reference/amd.m` into MATLAB.
-2. Run it with `n = 20`, `m = 30` (top of file) and stop at line 124 (`lemda0 = d(p)`).
-3. Compare our `K` (saved as a `.mat`) against amd.m's `fja` entry-by-entry: `max(max(abs(our_K - their_fja)))`. The first nonzero row pinpoints the bug.
+2. Run amd.m with `n = 20`, `m = 30` (top of file) and stop after line 178 (`fj3` assembly).
+3. Compare our `K` and `Mass` against amd.m's `fja` and `fj3`: `max(max(abs(our_K - their_fja)))` and likewise for mass. The first nonzero row pinpoints the assembly bug.
+4. Verify the /4 scaling: `4 * eig(fja, fj3)` should give the paper values.
 
 - [ ] **Step 14.5: Commit**
 
