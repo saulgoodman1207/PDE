@@ -15,6 +15,10 @@ function B = disk_basis_build(N, M)
 %       B.legendre_at_r (N+1 x N+1)                 — L_j(r_q)
 %       B.phi_at_r      (N   x N+1)                 — phi_j(r_q), k=0
 %       B.psi_at_r      (N-1 x N+1)                 — psi_j(r_q), k>=1
+%       B.phi_r         (N   x N+1)                 - phi_j'(r_q)
+%       B.phi_rr        (N   x N+1)                 - phi_j''(r_q)
+%       B.psi_r         (N-1 x N+1)                 - psi_j'(r_q)
+%       B.psi_rr        (N-1 x N+1)                 - psi_j''(r_q)
 %       B.rtx, B.wtx, B.rty, B.wty, B.le, B.phi, B.psi
 %                                                       — spec-compatible aliases
 %
@@ -43,4 +47,10 @@ function B = disk_basis_build(N, M)
     B.le  = B.legendre_at_r;
     B.phi = B.phi_at_r;
     B.psi = B.psi_at_r;
+
+    [Ld, Ldd] = legendre_deriv_at_nodes(N, B.r_nodes);
+    B.phi_r  = Ld(1:N, :)     - Ld(2:N+1, :);
+    B.phi_rr = Ldd(1:N, :)    - Ldd(2:N+1, :);
+    B.psi_r  = Ld(1:N-1, :)   - Ld(3:N+1, :);
+    B.psi_rr = Ldd(1:N-1, :)  - Ldd(3:N+1, :);
 end

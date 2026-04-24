@@ -6,7 +6,8 @@ function test_fields_present(tc)
     B = disk_basis_build(10, 5);
     expected = {'N','M','r_nodes','r_weights','theta_nodes','theta_weight', ...
                 'legendre_at_r','phi_at_r','psi_at_r', ...
-                'rtx','wtx','rty','wty','le','phi','psi'};
+                'rtx','wtx','rty','wty','le','phi','psi', ...
+                'phi_r','phi_rr','psi_r','psi_rr'};
     for k = 1:numel(expected)
         verifyTrue(tc, isfield(B, expected{k}), ...
             sprintf('missing field: %s', expected{k}));
@@ -32,6 +33,29 @@ function test_dimensions(tc)
     verifyEqual(tc, B.le, B.legendre_at_r);
     verifyEqual(tc, B.phi, B.phi_at_r);
     verifyEqual(tc, B.psi, B.psi_at_r);
+end
+
+function test_derivative_tables_shape_and_fd(tc)
+    N = 10;
+    B = disk_basis_build(N, 3);
+    verifyEqual(tc, size(B.phi_r),  [N,   N+1]);
+    verifyEqual(tc, size(B.phi_rr), [N,   N+1]);
+    verifyEqual(tc, size(B.psi_r),  [N-1, N+1]);
+    verifyEqual(tc, size(B.psi_rr), [N-1, N+1]);
+
+    q = 5;
+    r0 = B.rtx(q);
+    eps_ = 1e-5;
+
+    phi_p = disk_basis_phi(N, r0 + eps_);
+    phi_m = disk_basis_phi(N, r0 - eps_);
+    fd_phi = (phi_p - phi_m) / (2 * eps_);
+    verifyLessThan(tc, max(abs(B.phi_r(:, q) - fd_phi)), 1e-6);
+
+    psi_p = disk_basis_psi(N, r0 + eps_);
+    psi_m = disk_basis_psi(N, r0 - eps_);
+    fd_psi = (psi_p - psi_m) / (2 * eps_);
+    verifyLessThan(tc, max(abs(B.psi_r(:, q) - fd_psi)), 1e-6);
 end
 
 function test_theta_nodes_cover_circle(tc)
