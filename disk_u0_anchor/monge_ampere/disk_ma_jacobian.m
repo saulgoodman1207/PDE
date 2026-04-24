@@ -5,7 +5,7 @@ function J_spec = disk_ma_jacobian(U, t, U0, lambda, B, Mat) %#ok<INUSD>
 %       (1-t) * (diag(uyy)D_xx + diag(uxx)D_yy - 2diag(uxy)D_xy
 %                - 4lambda diag(u.^3)E) + tE.
 %
-%   The returned matrix is Galerkin-projected with the same quadrature
+%   The returned matrix is projected with the same discrete quadrature
 %   weights used by disk_ma_residual.
     N = B.N;
     M = B.M;

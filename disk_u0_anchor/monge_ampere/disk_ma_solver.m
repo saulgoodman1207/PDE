@@ -42,7 +42,7 @@ function result = disk_ma_solver(U_init, U0, lambda, B, Mat, opts)
                 if abs(t_try - t_next) <= 1e-14
                     idx = idx + 1;
                 else
-                    t_schedule = [t_schedule(1:idx), t_try, t_schedule(idx+1:end)]; %#ok<AGROW>
+                    t_schedule = [t_schedule(1:idx), t_try, t_schedule(idx+1:end)];
                     idx = idx + 1;
                 end
                 break;

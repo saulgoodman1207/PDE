@@ -54,3 +54,28 @@ function test_homotopy_converges_from_zero_anchor_small_lambda(tc)
     verifyLessThan(tc, result.residual_history(end), 1e-7);
     verifyEqual(tc, numel(result.U_final), dim);
 end
+
+function test_homotopy_accepts_halved_intermediate_levels(tc)
+    N = 5; M = 1;
+    B = disk_basis_build(N, M);
+    Mat = disk_matrices(B);
+    dim = 2 * M * (N - 1) + N;
+    rng(1);
+    U0 = 0.02 * randn(dim, 1);
+    U_init = U0;
+    opts = struct( ...
+        't_start', 1.0, ...
+        't_end', 0.0, ...
+        'n_steps', 1, ...
+        'max_halvings', 8, ...
+        'newton', struct('tol', 1e-8, 'max_iter', 6));
+    lambda = 2.0;
+
+    result = disk_ma_solver(U_init, U0, lambda, B, Mat, opts);
+    verifyTrue(tc, result.success, ...
+        sprintf('solver did not converge: %s', result.reason));
+    verifyGreaterThan(tc, numel(result.t_values), opts.n_steps + 1);
+    verifyEqual(tc, result.t_values(1), opts.t_start, 'AbsTol', 1e-14);
+    verifyEqual(tc, result.t_values(end), opts.t_end, 'AbsTol', 1e-14);
+    verifyLessThan(tc, result.residual_history(end), 1e-7);
+end

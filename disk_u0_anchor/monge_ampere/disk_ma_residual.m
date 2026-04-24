@@ -5,8 +5,9 @@ function [R_spec, R_grid] = disk_ma_residual(U, t, U0, lambda, B, Mat)
 %
 %       (1 - t) * (det(D2 u) - lambda * (1 + u^4)) + t * (u - u0)
 %
-%   on the polar tensor grid, then Galerkin-projects it with the
-%   polar-Jacobian quadrature weights.
+%   on the polar tensor grid, then forms the discrete weighted quadrature
+%   projection with the polar-Jacobian weights. This is the Phase 2a
+%   pseudospectral residual; nonlinear dealiased integration is deferred.
     N = B.N;
     M = B.M;
     nr = N + 1;

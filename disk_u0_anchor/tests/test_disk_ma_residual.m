@@ -63,7 +63,7 @@ function test_ma_at_t0_matches_det_minus_f(tc)
     verifyEqual(tc, R_grid, expected, 'AbsTol', 1e-12);
 end
 
-function test_spec_is_weighted_galerkin_projection(tc)
+function test_spec_is_weighted_quadrature_projection(tc)
     N = 10; M = 3;
     B = disk_basis_build(N, M);
     Mat = disk_matrices(B);
