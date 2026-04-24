@@ -1520,6 +1520,8 @@ git commit -m "feat(disk): disk_laplace_eig driver + paper-value validation"
 
 ## Task 15: Phase 1 demo script
 
+**Plan correction note** (2026-04-21): updated consistent with Task 14's correction. The demo requests 30 algebraic eigenvalues and dedupes with `uniquetol` before comparing against the paper's list of 10 symmetry-class representatives (k≥1 modes come out as 2-fold degenerate sin/cos pairs).
+
 **Files:**
 - Create: `disk_u0_anchor/demos/phase1_laplace_eig_demo.m`
 
@@ -1531,8 +1533,11 @@ Create `disk_u0_anchor/demos/phase1_laplace_eig_demo.m`:
 function phase1_laplace_eig_demo()
 %PHASE1_LAPLACE_EIG_DEMO Reproduce Li-Wang 2013 disk eigenvalues.
 %   Runs disk_laplace_eig at (N=20, M=30) and tabulates the first 10
-%   smallest Dirichlet -Delta eigenvalues on the unit disk alongside the
-%   paper's published values.
+%   UNIQUE Dirichlet -Delta eigenvalues on the unit disk alongside the
+%   paper's published values (symmetry-class representatives). Because
+%   k>=1 modes are 2-fold degenerate (sin/cos pair), we pull 30
+%   algebraic eigenvalues and dedupe via uniquetol to match the paper's
+%   unique list.
     addpath(genpath(fullfile(fileparts(mfilename('fullpath')), '..')));
     addpath(genpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', ...
         'research_u0_multisolve', 'liwang_reference')));
@@ -1549,11 +1554,16 @@ function phase1_laplace_eig_demo()
     fprintf('Assembling disk basis (N=%d, M=%d) ...\n', N, M);
     B = disk_basis_build(N, M);
     Mat = disk_matrices(B);
-    fprintf('Computing 10 smallest eigenvalues ...\n');
+    fprintf('Computing 30 smallest algebraic eigenvalues ...\n');
     tic;
-    lambdas = disk_laplace_eig(B, Mat, 10);
+    lambdas_alg = disk_laplace_eig(B, Mat, 30);
     elapsed = toc;
     fprintf('Done in %.2f seconds.\n', elapsed);
+
+    % Dedupe degenerate sin/cos pairs (see test_disk_laplace_eig comments
+    % for the tolerance rationale).
+    unique_lambdas = uniquetol(lambdas_alg, 1e-6);
+    lambdas = unique_lambdas(1:10);
 
     rel_err = abs(lambdas(:) - paper_values) ./ paper_values;
     T = table((1:10)', lambdas(:), paper_values, rel_err, paper_symmetries.', ...
@@ -1598,30 +1608,145 @@ git commit -m "feat(disk): phase1 eigenvalue demo reproducing Li-Wang values"
 
 This is the **P1.6 validation gate** from the spec — the final independent sign-off that our implementation is equivalent to the paper's reference code (not just matching printed paper values, which could both be wrong in the same way).
 
+**Plan correction note** (2026-04-21): the earlier draft had `amd_eig_only` stop after amd.m line 124 (`lemda0 = d(p)`) and compared `eig(fja)` (stiffness-only, no mass) against our driver output. That comparison is inconsistent with Task 14's corrected generalized-eigenvalue formulation. The correct equivalence is our `4 * eig(K, Mass)` against amd.m's `4 * eig(fja, fj3)` — both sides solve the same Dirichlet -Δ problem. `amd_eig_only` is rewritten below to build both `fja` and `fj3` using amd.m's own code lines 22-106 + 165-178 and return `4 * eig(fja, fj3)`.
+
 **Files:**
+- Create: `tmp/amd_eig_only.m` (extracted from amd.m; not committed into `liwang_reference/`)
 - Create: `disk_u0_anchor/tests/test_against_liwang_live.m`
 
-- [ ] **Step 16.1: Prepare a runnable variant of `amd.m` that just prints the eigenvalues**
+- [ ] **Step 16.1: Prepare a runnable variant of `amd.m` that computes 4 * eig(fja, fj3)**
 
-Copy `amd.m` to a scratch file **outside** `research_u0_multisolve/liwang_reference/` so we do not mutate the canonical reference:
+Create `tmp/amd_eig_only.m` by copying amd.m's matrix-assembly blocks verbatim (lines 5-106 and 165-178) and wrapping them in a function that returns the corrected eigenvalues:
 
 ```bash
 mkdir -p tmp
-cp research_u0_multisolve/liwang_reference/amd.m tmp/amd_eig_only.m
 ```
 
-Open `tmp/amd_eig_only.m` in an editor and:
-1. Change line 1 to `function lambdas = amd_eig_only()`.
-2. Increase `n = 10; m = 12;` (lines 5–6) to `n = 20; m = 30;` to match our demo resolution.
-3. **Stop execution right after line 124 (`lemda0 = d(p)`).** Replace the remainder of the file with:
+Create `tmp/amd_eig_only.m`:
 
 ```matlab
-d_sorted = sort(abs(d));
-lambdas  = d_sorted(1:10);
+function lambdas = amd_eig_only()
+%AMD_EIG_ONLY Extract from amd.m (Li-Wang 2013 ref) for cross-checking.
+%   Returns the 10 smallest Dirichlet -Delta eigenvalues on the unit disk
+%   computed via amd.m's OWN matrix assembly (lines 22-106 and 165-178 of
+%   research_u0_multisolve/liwang_reference/amd.m), using the generalized
+%   eigenvalue problem 4 * eig(fja, fj3). The intermediate homotopy-setup
+%   code (amd.m lines 107-164) is intentionally omitted because it does
+%   not contribute to the eigenvalue computation.
+    format long
+    n = 20;
+    m = 30;
+    % --- amd.m lines 8-21: quadrature + Legendre tableau -------------
+    ab = r_jacobi(n+1, 0, 0);
+    zd = gauss(n+1, ab);
+    rtx = zd(:, 1);
+    wtx = zd(:, 2); %#ok<NASGU>
+    le = [];
+    le(1, :) = ones(n+1, 1);
+    le(2, :) = rtx;
+    for j = 3:n+1
+        le(j, :) = ((2*(j-1)-1)*le(2,:).*le(j-1,:) - (j-2)*le(j-2,:)) / (j-1);
+    end
+    % --- amd.m lines 22-40: m=0 block (A1, C1) -----------------------
+    for j = 1:n-1
+        psi1(j, :) = le(j, :) - le(j+1, :); %#ok<AGROW>
+    end
+    A1 = zeros(n-1); C1 = zeros(n-1);
+    for i = 1:n-1
+        A1(i, i) = 2*(i-1) + 2;
+    end
+    for i = 1:n-1
+        C1(i, i) = 4*i / ((2*(i-1)+1) * (2*(i-1)+3));
+        if i < n-1
+            C1(i, i+1) = 4 / ((2*(i-1)+1)*(2*(i-1)+3)*(2*(i-1)+5));
+            C1(i+1, i) = C1(i, i+1);
+        end
+        if i < n-2
+            C1(i, i+2) = -2*(i+1) / ((2*(i-1)+3)*(2*(i-1)+5));
+            C1(i+2, i) = C1(i, i+2);
+        end
+    end
+    % --- amd.m lines 42-76: m>=1 block (A, B, C) ---------------------
+    for j = 1:n-1
+        psi(j, :) = le(j, :) - le(j+2, :); %#ok<AGROW>
+    end
+    A = zeros(n-1); B = zeros(n-1); C = zeros(n-1);
+    for i = 1:n-1
+        A(i, i) = 4*(i-1) + 6;
+        if i < n-1
+            A(i, i+1) = 2*(i-1) + 4;
+            A(i+1, i) = A(i, i+1);
+        end
+    end
+    for i = 1:n-1
+        B(i, i) = 2*(2*(i-1)+3) / (i*(i+1));
+        if i < n-1
+            B(i, i+1) = -2 / (i+1);
+            B(i+1, i) = B(i, i+1);
+        end
+    end
+    for i = 1:n-1
+        C(i, i) = 2/(2*(i-1)+1) + 2/(2*(i-1)+5);
+        if i < n-1
+            C(i, i+1) = 2/((2*(i-1)+1)*(2*(i-1)+5)) ...
+                      + 2*(i+2)/((2*(i-1)+5)*(2*(i-1)+7));
+            C(i+1, i) = C(i, i+1);
+        end
+        if i < n-2
+            C(i, i+2) = -2/(2*(i-1)+5);
+            C(i+2, i) = C(i, i+2);
+        end
+        if i < n-3
+            C(i, i+3) = -2*(i+2) / ((2*(i-1)+5)*(2*(i-1)+7));
+            C(i+3, i) = C(i, i+3);
+        end
+    end
+    % --- amd.m lines 77-106: stiffness assembly fja ------------------
+    AA = zeros(n-1, (2*m+1)*(n-1), 2*m+1);
+    for i = 1:m
+        AA(:, :, i) = [zeros(n-1, (i-1)*(n-1)) A zeros(n-1, (2*m+1-i)*(n-1))];
+    end
+    AA(:, :, m+1) = [zeros(n-1, m*(n-1)) A1 zeros(n-1, m*(n-1))];
+    for i = m+2:2*m+1
+        AA(:, :, i) = [zeros(n-1, (i-1)*(n-1)) A zeros(n-1, (2*m+1-i)*(n-1))];
+    end
+    fj1 = [];
+    for i = 1:2*m+1
+        fj1 = [fj1; AA(:, :, i)]; %#ok<AGROW>
+    end
+    BB = zeros(n-1, (2*m+1)*(n-1), 2*m+1);
+    for i = 1:m
+        BB(:, :, i) = [zeros(n-1, (i-1)*(n-1)) i^2*B zeros(n-1, (2*m+1-i)*(n-1))];
+    end
+    for i = m+2:2*m+1
+        BB(:, :, i) = [zeros(n-1, (i-1)*(n-1)) (i-m-1)^2*B zeros(n-1, (2*m+1-i)*(n-1))];
+    end
+    fj2 = [];
+    for i = 1:2*m+1
+        fj2 = [fj2; BB(:, :, i)]; %#ok<AGROW>
+    end
+    fja = fj1 + fj2;
+    % --- amd.m lines 165-178: mass assembly fj3 ----------------------
+    CC = zeros(n-1, (2*m+1)*(n-1), 2*m+1);
+    for i = 1:m
+        CC(:, :, i) = [zeros(n-1, (i-1)*(n-1)) C zeros(n-1, (2*m+1-i)*(n-1))];
+    end
+    CC(:, :, m+1) = [zeros(n-1, m*(n-1)) C1 zeros(n-1, m*(n-1))];
+    for i = m+2:2*m+1
+        CC(:, :, i) = [zeros(n-1, (i-1)*(n-1)) C zeros(n-1, (2*m+1-i)*(n-1))];
+    end
+    fj3 = [];
+    for i = 1:2*m+1
+        fj3 = [fj3; CC(:, :, i)]; %#ok<AGROW>
+    end
+    % --- generalized eigenvalue problem + 1/4 radial Jacobian --------
+    d = eig(fja, fj3);
+    d_sorted = sort(real(d));
+    lambdas = 4 * d_sorted(1:10);
 end
 ```
 
-Note: amd.m has Chinese (GB2312) comments that may render as garbled characters. They are safe to leave alone — MATLAB tolerates them — or to delete wholesale. Do **not** modify the numerical code.
+Note: amd.m has Chinese (GB2312) comments — they are omitted from the extracted function. The numerical code is verbatim.
 
 - [ ] **Step 16.2: Write the failing test**
 
@@ -1633,8 +1758,9 @@ function tests = test_against_liwang_live
 end
 
 function test_our_matches_amd_live(tc)
-    addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'tmp'));
-    addpath(genpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', ...
+    here = fileparts(mfilename('fullpath'));
+    addpath(fullfile(here, '..', '..', 'tmp'));
+    addpath(genpath(fullfile(here, '..', '..', ...
         'research_u0_multisolve', 'liwang_reference')));
 
     ours_B   = disk_basis_build(20, 30);
@@ -1643,7 +1769,15 @@ function test_our_matches_amd_live(tc)
 
     theirs = amd_eig_only();
 
-    rel_err = abs(sort(abs(ours)) - sort(abs(theirs))) ./ sort(abs(theirs));
+    % Both sides are sorted ascending; paper Bessel-zero-squared values
+    % are the reference. Dedupe ours (k>=1 modes are 2-fold degenerate)
+    % so each side is one-per-symmetry-class before comparing.
+    ours_unique   = uniquetol(ours,   1e-6);
+    theirs_unique = uniquetol(theirs, 1e-6);
+    n_compare = min(numel(ours_unique), numel(theirs_unique));
+
+    rel_err = abs(ours_unique(1:n_compare) - theirs_unique(1:n_compare)) ...
+              ./ theirs_unique(1:n_compare);
     fprintf('Max relative error vs amd.m live: %.3e\n', max(rel_err));
     verifyLessThan(tc, max(rel_err), 1e-10);
 end
@@ -1651,11 +1785,13 @@ end
 
 - [ ] **Step 16.3: Run the test**
 
-```matlab
->> runtests('test_against_liwang_live')
+Use the canonical bash invocation (with both addpaths):
+
+```bash
+"D:/MATLAB/R2025a/bin/matlab.exe" -batch "addpath(genpath('disk_u0_anchor')); addpath(genpath('research_u0_multisolve/liwang_reference')); addpath('tmp'); results = runtests('test_against_liwang_live'); assertSuccess(results);"
 ```
 
-This will take several minutes — `amd_eig_only` is not vectorized. Acceptable for a one-shot gate test.
+Runtime: ~1-2 minutes (dense generalized eigenproblem at ~1159 dim, run twice).
 
 Expected: 1/1 PASS with max relative error < 1e-10.
 
