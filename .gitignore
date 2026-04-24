@@ -1,0 +1,4 @@
+# Per-repo Claude Code session state (hooks, local worktrees, telemetry).
+# Worktrees under .claude/worktrees/ each carry their own .git file and
+# manage their own tracked contents; the parent repo must not track them.
+.claude/
