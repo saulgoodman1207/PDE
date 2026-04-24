@@ -5,7 +5,7 @@ end
 function test_fields_present(tc)
     B = disk_basis_build(10, 5);
     M = disk_matrices(B);
-    expected = {'A','A1','B','C','C1'};
+    expected = {'A','A1','B','C','C1','E','D_r','D_t','D_xx','D_yy','D_xy'};
     for k = 1:numel(expected)
         verifyTrue(tc, isfield(M, expected{k}), ...
             sprintf('missing field: %s', expected{k}));
@@ -21,6 +21,14 @@ function test_shapes(tc)
     verifyEqual(tc, size(M.B),  [N-1, N-1]);
     verifyEqual(tc, size(M.C),  [N-1, N-1]);
     verifyEqual(tc, size(M.C1), [N,   N]);
+    Q = (N + 1) * (4 * B.M + 1);
+    dim = 2 * B.M * (N - 1) + N;
+    verifyEqual(tc, size(M.E),    [Q, dim]);
+    verifyEqual(tc, size(M.D_r),  [Q, dim]);
+    verifyEqual(tc, size(M.D_t),  [Q, dim]);
+    verifyEqual(tc, size(M.D_xx), [Q, dim]);
+    verifyEqual(tc, size(M.D_yy), [Q, dim]);
+    verifyEqual(tc, size(M.D_xy), [Q, dim]);
 end
 
 function test_delegates_to_helpers(tc)
