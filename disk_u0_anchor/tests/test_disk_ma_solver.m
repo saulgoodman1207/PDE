@@ -32,3 +32,25 @@ function test_newton_reports_failure_on_maxit(tc)
     verifyFalse(tc, info.converged);
     verifyEqual(tc, info.iter, 1);
 end
+
+function test_homotopy_converges_from_zero_anchor_small_lambda(tc)
+    N = 10; M = 3;
+    B = disk_basis_build(N, M);
+    Mat = disk_matrices(B);
+    dim = 2 * M * (N - 1) + N;
+    U0 = zeros(dim, 1);
+    U_init = zeros(dim, 1);
+    opts = struct( ...
+        't_start', 1.0, ...
+        't_end', 0.0, ...
+        'n_steps', 20, ...
+        'max_halvings', 6, ...
+        'newton', struct('tol', 1e-8, 'max_iter', 25));
+    lambda = 0.1;
+
+    result = disk_ma_solver(U_init, U0, lambda, B, Mat, opts);
+    verifyTrue(tc, result.success, ...
+        sprintf('solver did not converge: %s', result.reason));
+    verifyLessThan(tc, result.residual_history(end), 1e-7);
+    verifyEqual(tc, numel(result.U_final), dim);
+end
