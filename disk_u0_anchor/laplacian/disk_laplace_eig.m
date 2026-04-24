@@ -25,6 +25,7 @@ function [lambdas, vectors] = disk_laplace_eig(B, Mat, k_requested)
 %   the block assembly; line 385 ((mu+lemda0)/4 * fj3 * x) confirms the
 %   same 1/4 scaling appears in amd.m's Newton residual.
     M = B.M;
+    validate_laplace_inputs(B, Mat, k_requested);
     K_blocks    = cell(1, 2*M + 1);
     Mass_blocks = cell(1, 2*M + 1);
     % sin(m theta), m = 1..M
@@ -52,5 +53,39 @@ function [lambdas, vectors] = disk_laplace_eig(B, Mat, k_requested)
         [sorted, idx] = sort(real(diag(D)));
         lambdas = 4 * sorted(1:k_requested);
         vectors = V(:, idx(1:k_requested));
+    end
+end
+
+function validate_laplace_inputs(B, Mat, k_requested)
+    if ~isnumeric(k_requested) || ~isscalar(k_requested) || ...
+            ~isfinite(k_requested) || k_requested ~= round(k_requested) || ...
+            k_requested < 1
+        error('disk_laplace_eig:badKRequested', ...
+            'k_requested must be a positive integer scalar.');
+    end
+
+    N = B.N;
+    M = B.M;
+    dim = 2 * M * (N - 1) + N;
+    if k_requested > dim
+        error('disk_laplace_eig:badKRequested', ...
+            'k_requested=%d exceeds spectral dimension %d.', k_requested, dim);
+    end
+
+    expected = struct( ...
+        'A',  [N-1, N-1], ...
+        'A1', [N,   N], ...
+        'B',  [N-1, N-1], ...
+        'C',  [N-1, N-1], ...
+        'C1', [N,   N]);
+    names = fieldnames(expected);
+    for i = 1:numel(names)
+        name = names{i};
+        expected_size = expected.(name);
+        if ~isfield(Mat, name) || ~isequal(size(Mat.(name)), expected_size)
+            error('disk_laplace_eig:badMatrixDimensions', ...
+                'Mat.%s must have size [%d %d].', ...
+                name, expected_size(1), expected_size(2));
+        end
     end
 end

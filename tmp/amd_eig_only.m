@@ -1,11 +1,14 @@
-function lambdas = amd_eig_only()
+function lambdas = amd_eig_only(k_requested)
 %AMD_EIG_ONLY Extract from amd.m (Li-Wang 2013 ref) for cross-checking.
-%   Returns the 10 smallest Dirichlet -Delta eigenvalues on the unit disk
+%   Returns the requested smallest Dirichlet -Delta eigenvalues on the unit disk
 %   computed via amd.m's OWN matrix assembly (lines 22-106 and 165-178 of
 %   research_u0_multisolve/liwang_reference/amd.m), using the generalized
 %   eigenvalue problem 4 * eig(fja, fj3). The intermediate homotopy-setup
 %   code (amd.m lines 107-164) is intentionally omitted because it does
 %   not contribute to the eigenvalue computation.
+    if nargin < 1
+        k_requested = 30;
+    end
     format long
     n = 20;
     m = 30;
@@ -115,5 +118,5 @@ function lambdas = amd_eig_only()
     % --- generalized eigenvalue problem + 1/4 radial Jacobian --------
     d = eig(fja, fj3);
     d_sorted = sort(real(d));
-    lambdas = 4 * d_sorted(1:10);
+    lambdas = 4 * d_sorted(1:k_requested);
 end

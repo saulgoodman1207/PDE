@@ -13,4 +13,5 @@ Layout:
 - `basis/`     — public `disk_basis_build`, `disk_matrices`, plus helpers
 - `laplacian/` — Phase 1 driver
 - `demos/`     — runnable Phase 1 script
-- `tests/`     — MATLAB function-based tests; `runtests('tests')` runs them all
+- `tests/`     — MATLAB function-based tests; `cd tests; run_all_tests` is
+  self-contained and sets the required source/reference paths

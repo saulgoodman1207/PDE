@@ -40,3 +40,24 @@ function test_first_five_unique_eigenvalues_match_paper(tc)
     unique_vals = uniquetol(lambdas, 1e-6);
     verifyEqual(tc, unique_vals(1:5), expected, 'RelTol', 1e-6);
 end
+
+function test_rejects_invalid_k_requested(tc)
+    B   = disk_basis_build(10, 5);
+    Mat = disk_matrices(B);
+    verifyError(tc, @() disk_laplace_eig(B, Mat, 0), ...
+        'disk_laplace_eig:badKRequested');
+    verifyError(tc, @() disk_laplace_eig(B, Mat, 1.5), ...
+        'disk_laplace_eig:badKRequested');
+
+    dim = 2 * B.M * (B.N - 1) + B.N;
+    verifyError(tc, @() disk_laplace_eig(B, Mat, dim + 1), ...
+        'disk_laplace_eig:badKRequested');
+end
+
+function test_rejects_inconsistent_matrix_dimensions(tc)
+    B   = disk_basis_build(10, 5);
+    Mat = disk_matrices(B);
+    Mat.A = Mat.A(1:end-1, 1:end-1);
+    verifyError(tc, @() disk_laplace_eig(B, Mat, 1), ...
+        'disk_laplace_eig:badMatrixDimensions');
+end

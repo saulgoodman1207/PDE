@@ -15,6 +15,8 @@ function B = disk_basis_build(N, M)
 %       B.legendre_at_r (N+1 x N+1)                 — L_j(r_q)
 %       B.phi_at_r      (N   x N+1)                 — phi_j(r_q), k=0
 %       B.psi_at_r      (N-1 x N+1)                 — psi_j(r_q), k>=1
+%       B.rtx, B.wtx, B.rty, B.wty, B.le, B.phi, B.psi
+%                                                       — spec-compatible aliases
 %
 %   Reference: Li-Wang 2013 §3.2; amd.m lines 5–45 (with radial nodes
 %   shifted to [0,1] per amd_gjf.m convention).
@@ -32,4 +34,13 @@ function B = disk_basis_build(N, M)
     B.legendre_at_r = legendre_at_nodes(N,   B.r_nodes);
     B.phi_at_r      = disk_basis_phi   (N,   B.r_nodes);
     B.psi_at_r      = disk_basis_psi   (N,   B.r_nodes);
+
+    % Compatibility aliases used by the Phase 2 design/addendum.
+    B.rtx = B.r_nodes;
+    B.wtx = B.r_weights;
+    B.rty = B.theta_nodes;
+    B.wty = B.theta_weight;
+    B.le  = B.legendre_at_r;
+    B.phi = B.phi_at_r;
+    B.psi = B.psi_at_r;
 end

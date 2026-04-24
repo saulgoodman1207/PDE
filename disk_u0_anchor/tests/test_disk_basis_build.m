@@ -5,7 +5,8 @@ end
 function test_fields_present(tc)
     B = disk_basis_build(10, 5);
     expected = {'N','M','r_nodes','r_weights','theta_nodes','theta_weight', ...
-                'legendre_at_r','phi_at_r','psi_at_r'};
+                'legendre_at_r','phi_at_r','psi_at_r', ...
+                'rtx','wtx','rty','wty','le','phi','psi'};
     for k = 1:numel(expected)
         verifyTrue(tc, isfield(B, expected{k}), ...
             sprintf('missing field: %s', expected{k}));
@@ -21,6 +22,16 @@ function test_dimensions(tc)
     verifyEqual(tc, size(B.legendre_at_r), [N+1, N+1]);
     verifyEqual(tc, size(B.phi_at_r),      [N,   N+1]);
     verifyEqual(tc, size(B.psi_at_r),      [N-1, N+1]);
+    verifyEqual(tc, size(B.le),            [N+1, N+1]);
+    verifyEqual(tc, size(B.phi),           [N,   N+1]);
+    verifyEqual(tc, size(B.psi),           [N-1, N+1]);
+    verifyEqual(tc, B.rtx, B.r_nodes);
+    verifyEqual(tc, B.wtx, B.r_weights);
+    verifyEqual(tc, B.rty, B.theta_nodes);
+    verifyEqual(tc, B.wty, B.theta_weight);
+    verifyEqual(tc, B.le, B.legendre_at_r);
+    verifyEqual(tc, B.phi, B.phi_at_r);
+    verifyEqual(tc, B.psi, B.psi_at_r);
 end
 
 function test_theta_nodes_cover_circle(tc)

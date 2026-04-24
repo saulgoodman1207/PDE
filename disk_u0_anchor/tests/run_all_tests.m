@@ -7,6 +7,20 @@ function results = run_all_tests()
 %       >> cd <worktree>/disk_u0_anchor/tests
 %       >> run_all_tests
     here  = fileparts(mfilename('fullpath'));
+    disk_root = fileparts(here);
+    worktree_root = fileparts(disk_root);
+
+    addpath(here);
+    addpath(fullfile(disk_root, 'basis'));
+    addpath(fullfile(disk_root, 'basis', 'helpers'));
+    addpath(fullfile(disk_root, 'laplacian'));
+    addpath(fullfile(worktree_root, 'tmp'));
+
+    liwang_dir = fullfile(worktree_root, 'research_u0_multisolve', 'liwang_reference');
+    if isfolder(liwang_dir)
+        addpath(liwang_dir);
+    end
+
     suite = matlab.unittest.TestSuite.fromFolder(here);
     runner = matlab.unittest.TestRunner.withTextOutput('OutputDetail', 3);
     results = runner.run(suite);
