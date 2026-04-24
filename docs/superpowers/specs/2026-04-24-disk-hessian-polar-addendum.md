@@ -133,15 +133,18 @@ The explicit columnwise construction — block by block (sin block / φ block / 
 
 ## F. Handling of `r → 0`
 
-Phase 1 chose Shen III basis functions specifically to absorb the coordinate singularity at the origin:
+Two separate facts support numerical evaluation of the §E formulas without ad-hoc regularization:
 
-- `k = 0` (the `φ_j` block): only `cos(0 · θ) ≡ 1` angular factor, so `u_θ ≡ 0` and `u_{θθ} ≡ 0`. Every term involving `1/r` or `1/r²` that multiplies `u_θ` or `u_{θθ}` drops out.
-- `k ≥ 1` (the `ψ_j` blocks): `ψ_j(r) = L_j(r) − L_{j+2}(r)` vanishes at `r = 0`, and its radial expansion near the origin starts at `r^|k|` (standard Shen III property). So `u_θ / r² ∼ r^|k| / r²` vanishes for `|k| ≥ 2`, is finite for `|k| = 1`, and is identically zero for `|k| = 0`.
+**F.1 No division by zero on the grid.** Gauss-Legendre quadrature nodes are strictly inside `(0, 1)`. The smallest node at `N = 20` is `r_min ≈ 0.003` — small but positive. Every `1/r` and `1/r²` in §E evaluates as a finite (possibly large) number.
 
-Practical implication: the formulas in §E have **no actual singularity** on the quadrature grid, because
+**F.2 Basis functions vanish at `r = 0` for `k ≥ 1` angular modes.**
 
-1. Gauss-Legendre nodes are strictly in `(0, 1)` (never at `r = 0`), and
-2. the coefficients of `1/r`, `1/r²` on each angular mode decay as `r^|k|` or better.
+- `k = 0` block (the `φ_j` segment): the angular factor is `cos(0 · θ) ≡ 1`, so `u_θ ≡ 0` and `u_{θθ} ≡ 0` identically in `U`. Every `1/r` and `1/r²` term that multiplies `u_θ` or `u_{θθ}` drops out, so the `φ_j` column contributions to `D_xx, D_yy, D_xy` involve at most `1/r` times `u_r`, which the `φ_j` block handles analytically.
+- `k ≥ 1` blocks (the `ψ_j` segments): each `ψ_j(0) = L_j(0) − L_{j+2}(0) = (−1)^j − (−1)^{j+2} = 0`, so every spectral function in this block satisfies `u(r = 0, θ) = 0` pointwise in `U`.
+
+**F.3 What is NOT true.** The claim that individual `ψ_j(r)` has leading behaviour `r^|k|` at the origin is **false** — generically `ψ_j(r) = O(r^1)` near `r = 0`. The `r^|k|` leading behaviour is a property of **smooth Cartesian functions** expressed in polar coordinates (the k-th angular Fourier mode of a smooth function must vanish to order `r^|k|` at the origin), not a property of individual `ψ_j`. For arbitrary `U`, the reconstruction is not Cartesian-smooth at `r = 0`.
+
+**F.4 Practical consequence.** For `U` corresponding to a smooth Cartesian function (e.g. a converged Newton iterate, a Laplacian eigenfunction, or the manufactured test §G.1), the `1/r^s` terms combine coherently to give finite limits as `r → 0`, matching the analytic Hessian. For a random / unconverged `U` the §E formulas still evaluate on `r > 0` but the per-node values do not correspond to any smooth Cartesian function.
 
 **Decision: no ad-hoc regularization.** Numerically evaluate the formulas exactly as written.
 
@@ -151,23 +154,32 @@ Practical implication: the formulas in §E have **no actual singularity** on the
 
 ### G.1 Manufactured Hessian test — `test_disk_hessian_apply.m`
 
-- Choose `u(r, θ) = (1 − r²)² · cos(2θ)` (the function specified in main-spec §9).
+- Choose `u(r, θ) = r² (1 − r²)² · cos(2θ)`.
 - Analytic derivatives (compute in polar, convert once):
   ```
-  u_r   = −4 r (1 − r²) cos(2θ)
-  u_rr  = (−4 + 12 r²) cos(2θ)
-  u_θ   = −2 (1 − r²)² sin(2θ)
-  u_rθ  =  8 r (1 − r²) sin(2θ)
-  u_θθ  = −4 (1 − r²)² cos(2θ)
+  u_r   = (2 r − 8 r³ + 6 r⁵) cos(2θ)
+  u_rr  = (2 − 24 r² + 30 r⁴) cos(2θ)
+  u_θ   = −2 r² (1 − r²)² sin(2θ)
+  u_rθ  = (−4 r + 16 r³ − 12 r⁵) sin(2θ)
+  u_θθ  = −4 r² (1 − r²)² cos(2θ)
   ```
   and substitute into §E to get analytic `u_xx, u_yy, u_xy` on each `(r_i, θ_k)`.
-- Build the spectral coefficient vector `U` by unweighted least-squares fit at the tensor-grid nodes: `U = Mat.E \ u_grid_vec`, where `u_grid_vec` is `u(r_i, θ_k)` flattened in `(i, k)` → `q = (i-1)(4M+1) + k` order. Rationale: the manufactured `u = (1−r²)² cos(2θ)` lives entirely in the `cos(2θ)` block, so `E` has full column rank at `(N=20, M=20)`; MATLAB's backslash returns the QR least-squares solution.
+- Build the spectral coefficient vector `U` by unweighted least-squares fit at the tensor-grid nodes: `U = Mat.E \ u_grid_vec`, where `u_grid_vec` is `u(r_i, θ_k)` flattened in `(i, k)` → `q = (i-1)(4M+1) + k` order.
 - Compute `Mat.D_xx * U`, `Mat.D_yy * U`, `Mat.D_xy * U`, reshape to `(N+1) × (4M+1)`, compare to analytic.
 - **Acceptance**: at `(N=20, M=20)`, max over the three components of `max |numeric − analytic| / max |analytic|` is `< 1e-8`.
+
+**Rationale for this choice of `u`** (correction to main-spec §9):
+
+The main-spec §9 originally specified `u = (1 − r²)² cos(2θ)`. That function evaluates to `cos(2θ)` at `r = 0` — it does **not** vanish at the origin. But every basis function in the `cos(2θ)` block is `ψ_j(r) · cos(2θ)`, and `ψ_j(0) = 0` (§F.2). So the target is **not in the span** of the Phase 2 basis; the LS fit `Mat.E \ u_grid_vec` cannot drive the residual below the `1 − P u` best-approximation error, which for a degree-truncated fit is far worse than `1e-8`. The manufactured test would fail for basis-span reasons, not Hessian-formula reasons.
+
+The replacement `u = r² (1 − r²)² cos(2θ)` has an explicit `r²` factor, so it vanishes at `r = 0` as required. As a polynomial of degree 6 in `r`, it lives exactly in `span{ψ_0, ψ_1, ψ_2, ψ_3, ψ_4} · cos(2θ)` (since `{ψ_j}_{j=0..N-2}` span all polynomials up to degree `N` that vanish at both endpoints, and `N − 1 ≥ 4`). The LS fit is therefore exact to machine `eps` at any `N ≥ 5`, so the test isolates **Hessian-formula evaluation error** rather than basis-approximation error. This is why the addendum supersedes the main-spec §9 test function.
 
 ### G.2 Radial-derivative table self-consistency — `test_disk_basis_derivatives.m`
 
 - For each of `B.phi_r`, `B.phi_rr`, `B.psi_r`, `B.psi_rr`, evaluate the raw basis function at `r_q ± ε` via the same Legendre recurrence, compute the centered finite difference, and compare.
+  - First-derivative check: `( f(r + ε) − f(r − ε) ) / (2 ε)` vs `f'(r)` from the derivative table.
+  - Second-derivative check: `( f(r + ε) − 2 f(r) + f(r − ε) ) / ε²` vs `f''(r)` from the derivative table.
+  - Skip nodes with `r ± ε` outside `[0, 1]` (i.e. the endpoints `r_1` and `r_{N+1}` may need one-sided FD, or just exclude them from this test — the Gauss-Legendre nodes are strictly interior, so `r_q ± 1e-5` stays inside `(0, 1)` for `N = 20`).
 - **Acceptance**: with `ε = 1e-5`, inf-norm `< 1e-6` for first derivatives; `< 1e-4` for second derivatives (second-difference noise floor at `ε = 1e-5` is `∼ 10^-4`).
 - This test is a **unit test** of the derivative-table generation path, independent of the polar formulas in §E.
 
@@ -209,3 +221,7 @@ Practical implication: the formulas in §E have **no actual singularity** on the
 ## J. Change log
 
 - 2026-04-24 v0.1 — initial draft, approved in brainstorming session on this date.
+- 2026-04-24 v0.2 — second self-review corrections:
+  - §F rewritten into §F.1–§F.4: removed the incorrect claim that individual `ψ_j(r)` has leading behaviour `r^|k|` near `r = 0` (true only for smooth Cartesian functions' angular modes, not individual basis functions). Clarified that `ψ_j(r) = O(r^1)` generically and documented the practical consequence.
+  - §G.1 manufactured function changed from `u = (1−r²)² cos(2θ)` (main-spec §9) to `u = r²(1−r²)² cos(2θ)`. The original choice does not vanish at `r = 0` and is therefore outside `span{ψ_j · cos(2θ)}`; the LS fit would fail for basis-span reasons rather than Hessian-formula reasons. Analytic derivatives updated accordingly.
+  - §G.2 made FD formulas explicit (centered first- and second-difference stencils) and noted endpoint handling.
