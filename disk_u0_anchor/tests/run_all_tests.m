@@ -15,6 +15,10 @@ function results = run_all_tests()
     addpath(fullfile(disk_root, 'basis', 'helpers'));
     addpath(fullfile(disk_root, 'laplacian'));
     addpath(fullfile(disk_root, 'monge_ampere'));
+    addpath(fullfile(disk_root, 'diagnostics'));
+    addpath(fullfile(disk_root, 'anchors'));
+    addpath(fullfile(disk_root, 'io'));
+    addpath(fullfile(disk_root, 'demos'));
     addpath(fullfile(worktree_root, 'tmp'));
 
     liwang_dir = fullfile(worktree_root, 'research_u0_multisolve', 'liwang_reference');
