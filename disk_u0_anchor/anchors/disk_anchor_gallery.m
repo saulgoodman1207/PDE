@@ -1,17 +1,19 @@
 function gallery = disk_anchor_gallery(B, Mat)
-%DISK_ANCHOR_GALLERY  Five-anchor gallery for Phase 2b multi-solve runs.
-%   gallery = DISK_ANCHOR_GALLERY(B, Mat) returns a 1x5 cell array of
-%   structs {label, U0}. Each non-trivial anchor is rescaled so that
-%   max_q |Mat.E * U0| = 1.
+%DISK_ANCHOR_GALLERY  Anchor gallery for Phase 2b multi-solve runs.
+%   gallery = DISK_ANCHOR_GALLERY(B, Mat) returns a 1x6 cell array of
+%   structs {label, U0}. The base non-trivial anchors are rescaled so that
+%   max_q |Mat.E * U0| = 1. Amplitude-family anchors preserve their stated
+%   scale relative to the normalized base anchor.
 %
 %   Members:
-%     1. 'flat'      - U0 = 0
-%     2. 'parab_neg' - LS fit of -(1 - r^2) on the polar tensor grid
-%     3. 'parab_pos' - sign-flipped parab_neg
-%     4. 'eig1_neg'  - first O(2)-symmetric Dirichlet eigenvector
-%                       (sign chosen so origin value is negative)
-%     5. 'eig3_neg'  - third O(2)-symmetric Dirichlet eigenvector
-%                       (same sign convention)
+%     1. 'flat'           - U0 = 0
+%     2. 'parab_neg'      - normalized LS fit of -(1 - r^2)
+%     3. 'parab_neg_a050' - 0.5 * parab_neg, not renormalized
+%     4. 'parab_pos'      - sign-flipped parab_neg
+%     5. 'eig1_neg'       - first O(2)-symmetric Dirichlet eigenvector
+%                            (sign chosen so origin value is negative)
+%     6. 'eig3_neg'       - third O(2)-symmetric Dirichlet eigenvector
+%                            (same sign convention)
 %
 %   Reference: Phase 2b addendum section B.
     N = B.N; M = B.M;
@@ -19,7 +21,7 @@ function gallery = disk_anchor_gallery(B, Mat)
     nt = 4 * M + 1;
     dim = 2 * M * (N-1) + N;
 
-    gallery = cell(1, 5);
+    gallery = cell(1, 6);
 
     % 1. flat ============================================================
     gallery{1} = struct('label', 'flat', 'U0', zeros(dim, 1));
@@ -37,10 +39,13 @@ function gallery = disk_anchor_gallery(B, Mat)
     U_pn = rescale_grid_inf_norm(U_pn, Mat);
     gallery{2} = struct('label', 'parab_neg', 'U0', U_pn);
 
-    % 3. parab_pos = sign flip ============================================
-    gallery{3} = struct('label', 'parab_pos', 'U0', -U_pn);
+    % 3. parab_neg_a050 preserves the 0.5 amplitude from the probe. =======
+    gallery{3} = struct('label', 'parab_neg_a050', 'U0', 0.5 * U_pn);
 
-    % 4-5. Eigenmode anchors =============================================
+    % 4. parab_pos = sign flip ============================================
+    gallery{4} = struct('label', 'parab_pos', 'U0', -U_pn);
+
+    % 5-6. Eigenmode anchors =============================================
     n_eig_request = 2 * (N + 5);   % large enough to find 3 k=0 modes
     n_eig_request = min(n_eig_request, dim);
     [lambdas, vectors] = disk_laplace_eig(B, Mat, n_eig_request); %#ok<ASGLU>
@@ -52,8 +57,8 @@ function gallery = disk_anchor_gallery(B, Mat)
     end
     U_e1 = sign_and_rescale_origin_negative(vectors(:, k0_indices(1)), B, Mat);
     U_e3 = sign_and_rescale_origin_negative(vectors(:, k0_indices(3)), B, Mat);
-    gallery{4} = struct('label', 'eig1_neg', 'U0', U_e1);
-    gallery{5} = struct('label', 'eig3_neg', 'U0', U_e3);
+    gallery{5} = struct('label', 'eig1_neg', 'U0', U_e1);
+    gallery{6} = struct('label', 'eig3_neg', 'U0', U_e3);
 end
 
 function k0_idx = filter_o2_symmetric(vectors, B)

@@ -2,14 +2,15 @@ function tests = test_disk_anchor_gallery()
     tests = functiontests(localfunctions);
 end
 
-function test_returns_five_labelled_anchors(tc)
+function test_returns_phase2b_labelled_anchors(tc)
     N = 20; M = 10;
     B   = disk_basis_build(N, M);
     Mat = disk_matrices(B);
     gallery = disk_anchor_gallery(B, Mat);
-    verifyEqual(tc, numel(gallery), 5);
+    verifyEqual(tc, numel(gallery), 6);
     labels = cellfun(@(g) g.label, gallery, 'UniformOutput', false);
-    verifyEqual(tc, sort(labels), sort({'flat', 'parab_neg', 'parab_pos', 'eig1_neg', 'eig3_neg'}));
+    verifyEqual(tc, sort(labels), sort({'flat', 'parab_neg', 'parab_neg_a050', ...
+        'parab_pos', 'eig1_neg', 'eig3_neg'}));
 end
 
 function test_each_anchor_has_correct_dim(tc)
@@ -46,6 +47,19 @@ function test_parab_neg_grid_inf_norm_is_one(tc)
     nt = 4*M + 1;
     q_idx = (q_origin - 1) * nt + 1;
     verifyLessThan(tc, grid_vals(q_idx), 0);
+end
+
+function test_parab_neg_a050_preserves_half_parab_neg_amplitude(tc)
+    N = 20; M = 10;
+    B   = disk_basis_build(N, M);
+    Mat = disk_matrices(B);
+    gallery = disk_anchor_gallery(B, Mat);
+    pn = pick_anchor(gallery, 'parab_neg');
+    pn_half = pick_anchor(gallery, 'parab_neg_a050');
+
+    verifyEqual(tc, pn_half.U0, 0.5 * pn.U0, 'AbsTol', 1e-12);
+    verifyEqual(tc, Mat.E * pn_half.U0, 0.5 * (Mat.E * pn.U0), 'AbsTol', 1e-12);
+    verifyEqual(tc, max(abs(Mat.E * pn_half.U0)), 0.5, 'AbsTol', 1e-12);
 end
 
 function test_parab_pos_is_negative_of_parab_neg(tc)

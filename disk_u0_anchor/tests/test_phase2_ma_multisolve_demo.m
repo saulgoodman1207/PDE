@@ -27,7 +27,7 @@ function test_phase2_ma_multisolve_demo_writes_phase2b_artifacts(tc)
     verifyTrue(tc, isfield(result, 'clusters'));
     verifyTrue(tc, isfield(result, 'output_dir'));
     verifyEqual(tc, result.output_dir, output_dir);
-    verifyEqual(tc, numel(result.anchor_results), 5);
+    verifyEqual(tc, numel(result.anchor_results), 6);
     verifyEqual(tc, result.metadata.lambda_star, 0.1);
     verifyEqual(tc, result.metadata.lambda_star_source, 'override');
 

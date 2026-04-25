@@ -1,7 +1,7 @@
 function result = phase2_ma_multisolve_demo(opts)
 %PHASE2_MA_MULTISOLVE_DEMO Phase 2b disk multi-anchor orchestration demo.
 %   result = PHASE2_MA_MULTISOLVE_DEMO(opts) builds the disk basis, selects
-%   lambda*, solves the five-anchor gallery, clusters the final states, and
+%   lambda*, solves the anchor gallery, clusters the final states, and
 %   writes the Phase 2b delivery artifacts.
     if nargin < 1
         opts = struct();
