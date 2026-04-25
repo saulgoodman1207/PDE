@@ -7,6 +7,7 @@ function result = phase2_ma_multisolve_demo(opts)
         opts = struct();
     end
     opts = apply_demo_defaults(opts);
+    ensure_reference_path();
     t_run = tic;
 
     B = disk_basis_build(opts.N, opts.M);
@@ -54,6 +55,30 @@ function result = phase2_ma_multisolve_demo(opts)
         'anchor_results', {anchor_results}, ...
         'clusters', {clusters}, ...
         'output_dir', output_dir);
+end
+
+function ensure_reference_path()
+    demo_dir = fileparts(mfilename('fullpath'));
+    disk_root = fileparts(demo_dir);
+    worktree_root = fileparts(disk_root);
+    liwang_dir = fullfile(worktree_root, 'research_u0_multisolve', 'liwang_reference');
+    if isfolder(liwang_dir) ...
+            && ~(helper_from_reference('r_jacobi', liwang_dir) ...
+                 && helper_from_reference('gauss', liwang_dir))
+        addpath(liwang_dir, '-begin');
+    end
+end
+
+function tf = helper_from_reference(helper_name, liwang_dir)
+    helper_path = which(helper_name);
+    if isempty(helper_path)
+        tf = false;
+        return;
+    end
+
+    reference_prefix = lower(strrep([liwang_dir filesep], '\', '/'));
+    helper_path = lower(strrep(helper_path, '\', '/'));
+    tf = startsWith(helper_path, reference_prefix);
 end
 
 function opts = apply_demo_defaults(opts)

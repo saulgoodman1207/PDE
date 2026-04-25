@@ -94,8 +94,49 @@ function test_phase2_ma_multisolve_demo_renders_accepted_branch_images(tc)
     end
 end
 
+function test_phase2_ma_multisolve_demo_bootstraps_reference_path(tc)
+    old_path = path;
+    restore = onCleanup(@() path(old_path));
+
+    here = fileparts(mfilename('fullpath'));
+    worktree_root = fileparts(fileparts(here));
+    liwang_dir = fullfile(worktree_root, 'research_u0_multisolve', 'liwang_reference');
+    rmpath(liwang_dir);
+
+    output_dir = tempname;
+    cleanup = onCleanup(@() cleanup_dir(output_dir));
+
+    opts = struct( ...
+        'N', 4, ...
+        'M', 1, ...
+        'lambda_grid', 0.1, ...
+        'lambda_star_override', 0.1, ...
+        'output_dir', output_dir, ...
+        'newton', struct('tol', 1e-8, 'max_iter', 3), ...
+        't_start', 1.0, ...
+        't_end', 0.0, ...
+        'n_steps', 1, ...
+        'max_halvings', 1);
+
+    result = phase2_ma_multisolve_demo(opts);
+
+    verifyTrue(tc, isstruct(result));
+    verifyTrue(tc, isfield(result, 'metadata'));
+    verifyEqual(tc, result.metadata.lambda_star, 0.1);
+    verifyTrue(tc, helper_from_reference('r_jacobi', liwang_dir));
+    verifyTrue(tc, helper_from_reference('gauss', liwang_dir));
+    verifyTrue(tc, isfile(fullfile(output_dir, 'summary.md')));
+end
+
 function cleanup_dir(path)
     if isfolder(path)
         rmdir(path, 's');
     end
+end
+
+function tf = helper_from_reference(helper_name, liwang_dir)
+    helper_path = which(helper_name);
+    reference_prefix = lower(strrep([liwang_dir filesep], '\', '/'));
+    helper_path = lower(strrep(helper_path, '\', '/'));
+    tf = startsWith(helper_path, reference_prefix);
 end
