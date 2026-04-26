@@ -8,7 +8,10 @@ function [U, info] = disk_ma_newton(U, t, U0, lambda, B, Mat, opts)
     opts = apply_newton_defaults(opts);
 
     info = struct('converged', false, 'iter', 0, 'residual', NaN, ...
-                  'reason', 'not_started');
+                  'reason', 'not_started', ...
+                  'jacobian_rcond', NaN, ...
+                  'jacobian_cond_est', NaN, ...
+                  'last_alpha', NaN);
     for it = 1:opts.max_iter
         [R, ~] = disk_ma_residual(U, t, U0, lambda, B, Mat);
         res_norm = max(abs(R));
@@ -21,11 +24,14 @@ function [U, info] = disk_ma_newton(U, t, U0, lambda, B, Mat, opts)
         end
 
         J = disk_ma_jacobian(U, t, U0, lambda, B, Mat);
+        info.jacobian_rcond = rcond(J);
+        info.jacobian_cond_est = rcond_to_cond(info.jacobian_rcond);
         dU = -(J \ R);
 
         alpha = 1.0;
         accepted = false;
         while alpha >= opts.line_search_min
+            info.last_alpha = alpha;
             U_trial = U + alpha * dU;
             [R_trial, ~] = disk_ma_residual(U_trial, t, U0, lambda, B, Mat);
             trial_norm = max(abs(R_trial));
@@ -50,6 +56,16 @@ function [U, info] = disk_ma_newton(U, t, U0, lambda, B, Mat, opts)
         info.reason = 'newton_tol_reached';
     else
         info.reason = 'max_iterations_reached';
+    end
+end
+
+function cond_est = rcond_to_cond(jacobian_rcond)
+    if isnan(jacobian_rcond)
+        cond_est = NaN;
+    elseif jacobian_rcond == 0
+        cond_est = Inf;
+    else
+        cond_est = 1 / jacobian_rcond;
     end
 end
 
