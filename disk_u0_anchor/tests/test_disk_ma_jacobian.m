@@ -14,7 +14,7 @@ function test_shape(tc)
     verifyEqual(tc, size(J), [dim, dim]);
 end
 
-function test_jacobian_at_t1_matches_mass(tc)
+function test_jacobian_at_t1_matches_identity(tc)
     N = 8; M = 3;
     B = disk_basis_build(N, M);
     Mat = disk_matrices(B);
@@ -23,17 +23,7 @@ function test_jacobian_at_t1_matches_mass(tc)
     U0 = randn(dim, 1) * 0.01;
 
     J = disk_ma_jacobian(U, 1.0, U0, 2.0, B, Mat);
-    nr = N + 1;
-    nt = 4 * M + 1;
-    w_quad = zeros(nr * nt, 1);
-    for i = 1:nr
-        for k = 1:nt
-            q = (i - 1) * nt + k;
-            w_quad(q) = B.wtx(i) * B.wty * B.rtx(i);
-        end
-    end
-    expected = Mat.E.' * (w_quad .* Mat.E);
-    verifyEqual(tc, J, expected, 'AbsTol', 1e-10);
+    verifyEqual(tc, J, eye(dim), 'AbsTol', 1e-10);
 end
 
 function test_jacobian_matches_fd(tc)

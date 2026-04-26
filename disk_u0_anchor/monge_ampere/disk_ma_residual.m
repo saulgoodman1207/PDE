@@ -5,14 +5,9 @@ function [R_spec, R_grid] = disk_ma_residual(U, t, U0, lambda, B, Mat)
 %
 %       (1 - t) * (det(D2 u) - lambda * (1 + u^4)) + t * (u - u0)
 %
-%   on the polar tensor grid, then forms the discrete weighted quadrature
-%   projection with the polar-Jacobian weights. This is the Phase 2a
-%   pseudospectral residual; nonlinear dealiased integration is deferred.
-    N = B.N;
-    M = B.M;
-    nr = N + 1;
-    nt = 4 * M + 1;
-
+%   on the polar tensor grid, then returns the complete L2-projected
+%   coefficient residual G\(E'*W*R_grid), where G = E'*W*E. Nonlinear
+%   dealiased integration is deferred.
     u = Mat.E * U;
     u0_grid = Mat.E * U0;
     uxx = Mat.D_xx * U;
@@ -23,11 +18,6 @@ function [R_spec, R_grid] = disk_ma_residual(U, t, U0, lambda, B, Mat)
     anchor_term = u - u0_grid;
     R_grid = (1 - t) * ma_term + t * anchor_term;
 
-    w_quad = zeros(nr * nt, 1);
-    for i = 1:nr
-        row = (i - 1) * nt + (1:nt);
-        w_quad(row) = B.wtx(i) * B.wty * B.rtx(i);
-    end
-
-    R_spec = Mat.E.' * (w_quad .* R_grid);
+    R_weak = Mat.E.' * (Mat.quad_weights .* R_grid);
+    R_spec = disk_l2_project_coefficients(R_weak, Mat);
 end

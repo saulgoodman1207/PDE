@@ -63,7 +63,7 @@ function test_ma_at_t0_matches_det_minus_f(tc)
     verifyEqual(tc, R_grid, expected, 'AbsTol', 1e-12);
 end
 
-function test_spec_is_weighted_quadrature_projection(tc)
+function test_spec_is_complete_l2_projection(tc)
     N = 10; M = 3;
     B = disk_basis_build(N, M);
     Mat = disk_matrices(B);
@@ -82,6 +82,19 @@ function test_spec_is_weighted_quadrature_projection(tc)
             w_quad(q) = B.wtx(i) * B.wty * B.rtx(i);
         end
     end
-    expected_spec = Mat.E.' * (w_quad .* R_grid);
-    verifyEqual(tc, R_spec, expected_spec, 'AbsTol', 1e-12);
+    expected_spec = Mat.L2_mass \ (Mat.E.' * (w_quad .* R_grid));
+    verifyEqual(tc, R_spec, expected_spec, 'AbsTol', 1e-10);
+end
+
+function test_t1_spec_residual_is_coefficient_difference(tc)
+    N = 10; M = 3;
+    B = disk_basis_build(N, M);
+    Mat = disk_matrices(B);
+    dim = 2 * M * (N - 1) + N;
+    rng(11);
+    U = randn(dim, 1);
+    U0 = randn(dim, 1);
+
+    R_spec = disk_ma_residual(U, 1.0, U0, 2.0, B, Mat);
+    verifyEqual(tc, R_spec, U - U0, 'AbsTol', 1e-11);
 end

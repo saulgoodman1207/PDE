@@ -5,7 +5,8 @@ end
 function test_fields_present(tc)
     B = disk_basis_build(10, 5);
     M = disk_matrices(B);
-    expected = {'A','A1','B','C','C1','E','D_r','D_t','D_xx','D_yy','D_xy'};
+    expected = {'A','A1','B','C','C1','E','D_r','D_t','D_xx','D_yy','D_xy', ...
+        'quad_weights','L2_mass','L2_mass_chol'};
     for k = 1:numel(expected)
         verifyTrue(tc, isfield(M, expected{k}), ...
             sprintf('missing field: %s', expected{k}));
@@ -29,6 +30,9 @@ function test_shapes(tc)
     verifyEqual(tc, size(M.D_xx), [Q, dim]);
     verifyEqual(tc, size(M.D_yy), [Q, dim]);
     verifyEqual(tc, size(M.D_xy), [Q, dim]);
+    verifyEqual(tc, size(M.quad_weights), [Q, 1]);
+    verifyEqual(tc, size(M.L2_mass), [dim, dim]);
+    verifyEqual(tc, size(M.L2_mass_chol), [dim, dim]);
 end
 
 function test_delegates_to_helpers(tc)
@@ -41,4 +45,14 @@ function test_delegates_to_helpers(tc)
     verifyEqual(tc, M.B,  matrix_B(N));
     verifyEqual(tc, M.C,  matrix_C(N));
     verifyEqual(tc, M.C1, matrix_C1(N));
+end
+
+function test_l2_mass_matches_quadrature_gram(tc)
+    B = disk_basis_build(8, 2);
+    M = disk_matrices(B);
+    expected = M.E.' * (M.quad_weights .* M.E);
+    expected = 0.5 * (expected + expected.');
+
+    verifyEqual(tc, M.L2_mass, expected, 'AbsTol', 1e-12);
+    verifyLessThan(tc, norm(M.L2_mass - M.L2_mass_chol * M.L2_mass_chol.', inf), 1e-11);
 end

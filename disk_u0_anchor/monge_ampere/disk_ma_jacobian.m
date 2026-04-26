@@ -5,23 +5,12 @@ function J_spec = disk_ma_jacobian(U, t, U0, lambda, B, Mat) %#ok<INUSD>
 %       (1-t) * (diag(uyy)D_xx + diag(uxx)D_yy - 2diag(uxy)D_xy
 %                - 4lambda diag(u.^3)E) + tE.
 %
-%   The returned matrix is projected with the same discrete quadrature
-%   weights used by disk_ma_residual.
-    N = B.N;
-    M = B.M;
-    nr = N + 1;
-    nt = 4 * M + 1;
-
+%   The returned matrix is the complete L2-projected coefficient Jacobian
+%   of the residual returned by disk_ma_residual.
     u = Mat.E * U;
     uxx = Mat.D_xx * U;
     uyy = Mat.D_yy * U;
     uxy = Mat.D_xy * U;
-
-    w_quad = zeros(nr * nt, 1);
-    for i = 1:nr
-        row = (i - 1) * nt + (1:nt);
-        w_quad(row) = B.wtx(i) * B.wty * B.rtx(i);
-    end
 
     coef_xx = (1 - t) * uyy;
     coef_yy = (1 - t) * uxx;
@@ -33,5 +22,6 @@ function J_spec = disk_ma_jacobian(U, t, U0, lambda, B, Mat) %#ok<INUSD>
            + (coef_xy .* Mat.D_xy) ...
            + (coef_E .* Mat.E);
 
-    J_spec = Mat.E.' * (w_quad .* J_grid);
+    J_weak = Mat.E.' * (Mat.quad_weights .* J_grid);
+    J_spec = disk_l2_project_coefficients(J_weak, Mat);
 end
