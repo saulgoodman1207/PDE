@@ -35,35 +35,41 @@ function write_summary(path, metadata, sweep_table, anchor_results, clusters)
     fprintf(fid, '\n');
 
     fprintf(fid, '## Per-anchor results at lambda*\n\n');
-    fprintf(fid, '| anchor_label | success | final_residual | l2_norm | min_hessian_eig | symmetry | cluster_id | failure_reason |\n');
-    fprintf(fid, '| --- | --- | --- | --- | --- | --- | --- | --- |\n');
+    fprintf(fid, '| anchor_label | success | final_residual | grid_residual_inf | l2_norm | min_hessian_eig | symmetry | cluster_id | failure_reason | failure_newton_reason | failure_jacobian_rcond | failure_jacobian_cond_est |\n');
+    fprintf(fid, '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n');
     for i = 1:numel(anchor_results)
         result = anchor_results{i};
         label = get_field_or(result, 'label', sprintf('anchor_%d', i));
-        fprintf(fid, '| %s | %s | %s | %s | %s | %s | %s | %s |\n', label, ...
+        fprintf(fid, '| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |\n', label, ...
             format_value(get_field_or(result, 'success', '')), ...
             format_value(get_field_or(result, 'final_residual', '')), ...
+            format_value(get_field_or(result, 'grid_residual_inf', '')), ...
             format_value(get_field_or(result, 'l2_norm', '')), ...
             format_value(get_field_or(result, 'min_hessian_eig', '')), ...
             format_value(get_field_or(result, 'symmetry', '')), ...
             format_value(get_field_or(result, 'cluster_id', '')), ...
-            format_value(get_field_or(result, 'failure_reason', '')));
+            format_value(get_field_or(result, 'failure_reason', '')), ...
+            format_value(get_field_or(result, 'failure_newton_reason', '')), ...
+            format_value(get_field_or(result, 'failure_jacobian_rcond', '')), ...
+            format_value(get_field_or(result, 'failure_jacobian_cond_est', '')));
     end
     fprintf(fid, '\n');
 
     fprintf(fid, '## Clusters\n\n');
-    fprintf(fid, '| cluster_id | member_anchors | l2_norm_rep | min_hessian_eig_rep | symmetry | accepted |\n');
-    fprintf(fid, '| --- | --- | --- | --- | --- | --- |\n');
+    fprintf(fid, '| cluster_id | member_anchors | l2_norm_rep | min_hessian_eig_rep | grid_residual_inf_rep | grid_verified | symmetry | accepted |\n');
+    fprintf(fid, '| --- | --- | --- | --- | --- | --- | --- | --- |\n');
     accepted_count = 0;
     for i = 1:numel(clusters)
         cluster = clusters{i};
         accepted = logical(get_field_or(cluster, 'accepted', false));
         accepted_count = accepted_count + double(accepted);
-        fprintf(fid, '| %s | %s | %s | %s | %s | %s |\n', ...
+        fprintf(fid, '| %s | %s | %s | %s | %s | %s | %s | %s |\n', ...
             format_value(get_field_or(cluster, 'cluster_id', i)), ...
             join_labels(get_field_or(cluster, 'member_anchors', {})), ...
             format_value(get_field_or(cluster, 'l2_norm_rep', '')), ...
             format_value(get_field_or(cluster, 'min_hessian_eig_rep', '')), ...
+            format_value(get_field_or(cluster, 'grid_residual_inf_rep', '')), ...
+            format_value(get_field_or(cluster, 'grid_verified', '')), ...
             format_value(get_field_or(cluster, 'symmetry', '')), ...
             format_value(accepted));
     end
@@ -100,12 +106,15 @@ function write_markdown_table(fid, tbl)
     end
 end
 
-function write_history(path, metadata, anchor_results)
+function write_history(path, ~, anchor_results)
     labels = {};
     lambdas = [];
     t_values = [];
     residuals = [];
     newton_iters = [];
+    newton_reasons = {};
+    jacobian_rconds = [];
+    jacobian_cond_ests = [];
     l2_norms = [];
     min_hessian_eigs = [];
     max_hessian_eigs = [];
@@ -121,6 +130,9 @@ function write_history(path, metadata, anchor_results)
             t_values(end + 1, 1) = history_value(result, 't', k); %#ok<AGROW>
             residuals(end + 1, 1) = history_value(result, 'residual', k); %#ok<AGROW>
             newton_iters(end + 1, 1) = history_value(result, 'newton_iters', k); %#ok<AGROW>
+            newton_reasons{end + 1, 1} = history_text_value(result, 'newton_reason', k); %#ok<AGROW>
+            jacobian_rconds(end + 1, 1) = history_value(result, 'jacobian_rcond', k); %#ok<AGROW>
+            jacobian_cond_ests(end + 1, 1) = history_value(result, 'jacobian_cond_est', k); %#ok<AGROW>
             l2_norms(end + 1, 1) = history_value(result, 'l2_norm_at_t', k); %#ok<AGROW>
             min_hessian_eigs(end + 1, 1) = history_value(result, 'min_hessian_eig_at_t', k); %#ok<AGROW>
             max_hessian_eigs(end + 1, 1) = history_value(result, 'max_hessian_eig_at_t', k); %#ok<AGROW>
@@ -129,9 +141,11 @@ function write_history(path, metadata, anchor_results)
     end
 
     history_table = table(labels, lambdas, t_values, residuals, newton_iters, ...
+        newton_reasons, jacobian_rconds, jacobian_cond_ests, ...
         l2_norms, min_hessian_eigs, max_hessian_eigs, indef_ratios, ...
         'VariableNames', {'anchor_label', 'lambda', 't', 'residual', ...
-        'newton_iters', 'l2_norm_at_t', 'min_hessian_eig_at_t', ...
+        'newton_iters', 'newton_reason', 'jacobian_rcond', ...
+        'jacobian_cond_est', 'l2_norm_at_t', 'min_hessian_eig_at_t', ...
         'max_hessian_eig_at_t', 'indef_ratio_at_t'});
     writetable(history_table, path);
 end
@@ -195,6 +209,26 @@ function value = history_value(result, name, idx)
         value = series;
     elseif idx <= numel(series)
         value = series(idx);
+    end
+end
+
+function value = history_text_value(result, name, idx)
+    value = '';
+    if ~isfield(result, 'history') || ~isfield(result.history, name)
+        return;
+    end
+    series = result.history.(name);
+    if isstring(series)
+        series = cellstr(series(:));
+    elseif ischar(series)
+        series = {series};
+    end
+    if isempty(series)
+        value = '';
+    elseif isscalar(series)
+        value = series{1};
+    elseif idx <= numel(series)
+        value = series{idx};
     end
 end
 

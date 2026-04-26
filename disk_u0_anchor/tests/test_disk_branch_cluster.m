@@ -57,9 +57,21 @@ function test_accepted_flag_for_convex_low_residual(tc)
     Mat = disk_matrices(B);
     dim = 2*M*(N-1) + N;
     U_convex = zeros(dim, 1);
-    anchor_results = { make_result('a1', U_convex, 1e-12) };
+    anchor_results = { make_result('a1', U_convex, 1e-12, 1e-12) };
     clusters = disk_branch_cluster(anchor_results, B, Mat, 1e-3);
     verifyTrue(tc, clusters{1}.accepted);
+end
+
+function test_high_grid_residual_is_reported_separately(tc)
+    N = 10; M = 3;
+    B   = disk_basis_build(N, M);
+    Mat = disk_matrices(B);
+    dim = 2*M*(N-1) + N;
+    U_convex = zeros(dim, 1);
+    anchor_results = { make_result('a1', U_convex, 1e-12, 1e-2) };
+    clusters = disk_branch_cluster(anchor_results, B, Mat, 1e-3);
+    verifyTrue(tc, clusters{1}.accepted);
+    verifyFalse(tc, clusters{1}.grid_verified);
 end
 
 function test_rejected_flag_for_high_residual(tc)
@@ -126,21 +138,24 @@ function test_cluster_schema_has_task6_fields(tc)
 
     expected_fields = {'representative_U', 'member_anchors', ...
         'intra_cluster_max_dist', 'convexity', 'l2_norm', 'symmetry', ...
-        'accepted'};
+        'grid_residual_inf', 'grid_verified', 'accepted'};
     for i = 1:numel(expected_fields)
         verifyTrue(tc, isfield(clusters{1}, expected_fields{i}), ...
             sprintf('missing field %s', expected_fields{i}));
     end
 end
 
-function r = make_result(label, U, residual)
+function r = make_result(label, U, residual, grid_residual_inf)
+    if nargin < 4
+        grid_residual_inf = residual;
+    end
     r = struct('label', label, 'U_final', U, 'final_residual', residual, ...
-               'success', true);
+               'grid_residual_inf', grid_residual_inf, 'success', true);
 end
 
 function r = make_failed_result(label, U, residual)
     r = struct('label', label, 'U_final', U, 'final_residual', residual, ...
-               'success', false);
+               'grid_residual_inf', residual, 'success', false);
 end
 
 function idx = find_cluster_with_member(clusters, label)

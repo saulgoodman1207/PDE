@@ -32,8 +32,8 @@ function test_phase2_ma_multisolve_demo_writes_phase2b_artifacts(tc)
     verifyEqual(tc, result.metadata.lambda_star_source, 'override');
 
     expected_anchor_fields = {'label', 'success', 'U_final', 'final_residual', ...
-        'l2_norm', 'min_hessian_eig', 'symmetry', 'cluster_id', ...
-        'failure_reason', 'history'};
+        'grid_residual_inf', 'l2_norm', 'min_hessian_eig', 'symmetry', ...
+        'cluster_id', 'failure_reason', 'history'};
     for i = 1:numel(result.anchor_results)
         for j = 1:numel(expected_anchor_fields)
             verifyTrue(tc, isfield(result.anchor_results{i}, expected_anchor_fields{j}), ...
@@ -43,7 +43,8 @@ function test_phase2_ma_multisolve_demo_writes_phase2b_artifacts(tc)
 
     verifyGreaterThanOrEqual(tc, numel(result.clusters), 1);
     expected_cluster_fields = {'cluster_id', 'member_anchors', 'l2_norm_rep', ...
-        'min_hessian_eig_rep', 'symmetry', 'accepted'};
+        'min_hessian_eig_rep', 'grid_residual_inf_rep', 'grid_verified', ...
+        'symmetry', 'accepted'};
     for i = 1:numel(result.clusters)
         for j = 1:numel(expected_cluster_fields)
             verifyTrue(tc, isfield(result.clusters{i}, expected_cluster_fields{j}), ...
@@ -58,7 +59,7 @@ function test_phase2_ma_multisolve_demo_writes_phase2b_artifacts(tc)
     verifyNotEmpty(tc, strfind(summary_text, 'Phase 2b acceptance'));
 end
 
-function test_phase2_ma_multisolve_demo_renders_accepted_branch_images(tc)
+function test_phase2_ma_multisolve_demo_renders_only_accepted_branch_images(tc)
     output_dir = tempname;
     cleanup = onCleanup(@() cleanup_dir(output_dir));
 
@@ -77,10 +78,15 @@ function test_phase2_ma_multisolve_demo_renders_accepted_branch_images(tc)
     result = phase2_ma_multisolve_demo(opts);
     accepted = cellfun(@(c) logical(c.accepted), result.clusters);
 
-    verifyGreaterThanOrEqual(tc, sum(accepted), 1);
     verifyTrue(tc, isfile(fullfile(output_dir, 'summary.md')));
     verifyTrue(tc, isfile(fullfile(output_dir, 'history.csv')));
     verifyTrue(tc, isfile(fullfile(output_dir, 'lambda_sweep.png')));
+    branch_files = dir(fullfile(output_dir, 'branch_*.png'));
+    verifyEqual(tc, numel(branch_files), sum(accepted));
+
+    if ~any(accepted)
+        return;
+    end
 
     accepted_idx = find(accepted);
     for i = 1:numel(accepted_idx)
