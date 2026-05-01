@@ -42,7 +42,9 @@ function out = run_disk_rhs_lambdasq_one_plus_neguq_sq_probe(q, lambda_grid, N_g
     remove_shadow_no_linesearch();
     clear disk_ma_newton disk_ma_solver disk_ma_residual disk_ma_jacobian;
 
+    equation = equation_capabilities(q);
     cfg = struct( ...
+        'equation', equation, ...
         'accepted_spec_tol', 1e-8, ...
         'final_convex_tol', -1e-8, ...
         'final_concave_tol', 1e-8, ...
@@ -56,13 +58,15 @@ function out = run_disk_rhs_lambdasq_one_plus_neguq_sq_probe(q, lambda_grid, N_g
         'run_dense_diagnostics', true, ...
         'dense_grid_extra_N', 8, ...
         'dense_grid_extra_M', 8, ...
+        'output_root', char(output_root_for_mode(run_opts)), ...
         'gallery_profile', char(run_opts.gallery_profile), ...
         'prolongation_mode', char(run_opts.prolongation_mode), ...
+        'auto_prior_concave_signflip_seeds', ...
+            logical(run_opts.auto_prior_concave_signflip_seeds), ...
+        'prior_concave_metadata_path', ...
+            char(run_opts.prior_concave_metadata_path), ...
         'include_concave_mirror_seeds', ...
-            logical(run_opts.include_concave_mirror_seeds), ...
-        'prior_negtrack9_metadata_path', fullfile('output', ...
-            'disk_rhs_lambdasq_one_plus_neguq_sq_low_high_amp_dense_probe', ...
-            '20260501_001211', 'run_metadata.mat'));
+            logical(run_opts.include_concave_mirror_seeds));
     opts = struct( ...
         't_start', 1.0, ...
         't_end', 0.0, ...
@@ -88,6 +92,9 @@ function out = run_disk_rhs_lambdasq_one_plus_neguq_sq_probe(q, lambda_grid, N_g
             'prolongation_mode', char(run_opts.prolongation_mode), ...
             'include_concave_mirror_seeds', ...
                 logical(run_opts.include_concave_mirror_seeds), ...
+            'auto_prior_concave_signflip_seeds', ...
+                logical(run_opts.auto_prior_concave_signflip_seeds), ...
+            'equation_capabilities', equation, ...
             'dry_run_anchor_count', numel(anchors0), ...
             'concave_mirror_anchor_count', ...
                 count_concave_mirror_anchors(anchors0), ...
@@ -115,6 +122,8 @@ function out = run_disk_rhs_lambdasq_one_plus_neguq_sq_probe(q, lambda_grid, N_g
     fprintf('Equation: det(D2u)=lambda^2*(1+(-u)^q)^2, tmp-local residual/Jacobian/Newton\n');
     fprintf('Gallery profile: %s\n', run_opts.gallery_profile);
     fprintf('Prolongation mode: %s\n', run_opts.prolongation_mode);
+    fprintf('Auto prior concave sign-flip seeds: %d\n', ...
+        run_opts.auto_prior_concave_signflip_seeds);
     fprintf('Include even-q concave mirror seeds: %d\n', ...
         run_opts.include_concave_mirror_seeds);
     fprintf('Production disk_ma_residual path, not used: %s\n', which('disk_ma_residual'));
@@ -317,7 +326,7 @@ function out = run_disk_rhs_lambdasq_one_plus_neguq_sq_probe(q, lambda_grid, N_g
     writetable(symmetry_convex_cluster_summary, ...
         fullfile(output_dir, 'symmetry_convex_cluster_summary.csv'));
     save(fullfile(output_dir, 'run_metadata.mat'), 'lambda_grid', ...
-        'q', 'N_grid', 'M_grid', 'cfg', 'opts', 'case_table', ...
+        'q', 'equation', 'N_grid', 'M_grid', 'cfg', 'opts', 'case_table', ...
         'cluster_summary', 'branch_tracking', 'history', ...
         'pairwise_table', 'accepted_cluster_records', ...
         'accepted_case_records', 'dense_diagnostics', ...
@@ -455,7 +464,7 @@ function anchors = make_literature_backed_coarse_gallery(lambda, q, parab_half, 
         lambda, parab_half, B, Mat, cfg)]; %#ok<AGROW>
     anchors = [anchors; make_literature_basin_probe_anchors( ...
         lambda, parab_half, B, Mat, cfg)]; %#ok<AGROW>
-    if cfg.include_concave_mirror_seeds && is_even_integer_q(q)
+    if cfg.include_concave_mirror_seeds && cfg.equation.signflip_convex_closure
         anchors = [anchors; make_even_q_concave_mirror_anchors(anchors)]; %#ok<AGROW>
     end
 end
@@ -639,7 +648,7 @@ end
 
 function anchors = make_lambda_scaled_negation_anchors(lambda, q, B, Mat, cfg)
     anchors = {};
-    if ~is_even_integer_q(q)
+    if ~cfg.equation.signflip_convex_closure
         return;
     end
 
@@ -655,39 +664,121 @@ function anchors = make_lambda_scaled_negation_anchors(lambda, q, B, Mat, cfg)
             NaN, NaN, NaN, NaN); %#ok<AGROW>
     end
 
-    anchors = [anchors; make_prior_negtrack9_anchors(lambda, B, Mat, cfg)]; %#ok<AGROW>
+    anchors = [anchors; make_prior_concave_signflip_anchors( ...
+        lambda, q, B, Mat, cfg)]; %#ok<AGROW>
 end
 
-function anchors = make_prior_negtrack9_anchors(lambda, B, Mat, cfg)
+function anchors = make_prior_concave_signflip_anchors(lambda, q, B, Mat, cfg)
     anchors = {};
-    metadata_path = cfg.prior_negtrack9_metadata_path;
-    if ~isfile(metadata_path)
+    if ~cfg.auto_prior_concave_signflip_seeds
         return;
     end
 
-    data = load(metadata_path, 'branch_tracking', 'accepted_cluster_records');
-    if ~isfield(data, 'branch_tracking') ...
-            || ~isfield(data, 'accepted_cluster_records') ...
-            || isempty(data.branch_tracking)
+    metadata_paths = prior_concave_metadata_paths(cfg);
+    if isempty(metadata_paths)
         return;
     end
 
-    rows = data.branch_tracking(data.branch_tracking.track_id == 9 ...
-        & abs(data.branch_tracking.lambda - lambda) <= 1e-14, :);
-    rows = sortrows(rows, {'N'});
-    for i = 1:height(rows)
-        rec = find_accepted_cluster_record(data.accepted_cluster_records, ...
-            rows.lambda(i), rows.N(i), rows.cluster_id(i));
-        if isempty(rec)
+    used_labels = strings(0, 1);
+    for p = 1:numel(metadata_paths)
+        metadata_path = metadata_paths{p};
+        data = load_prior_concave_metadata(metadata_path);
+        if ~metadata_is_compatible(data, q, cfg)
             continue;
         end
-        U = project_solution_to_basis(-rec.U, rec.B, B, Mat);
-        anchors{end+1, 1} = make_anchor( ...
-            sprintf('negtrack9_N%02d', rows.N(i)), ...
-            U, ...
-            'lambda_scaled_direct_concave_track9_signflip', ...
-            'lambda_scaled_negation_seed', ...
-            rec.N, rec.M, rec.lambda, rec.cluster_id); %#ok<AGROW>
+        rows = prior_concave_rows(data.branch_tracking, lambda, cfg);
+        rows = sortrows(rows, {'N', 'cluster_id'});
+        for i = 1:height(rows)
+            rec = find_accepted_cluster_record(data.accepted_cluster_records, ...
+                rows.lambda(i), rows.N(i), rows.cluster_id(i));
+            if isempty(rec)
+                continue;
+            end
+            label = sprintf('negpriorconcave_N%02d_cluster%02d', ...
+                rows.N(i), rows.cluster_id(i));
+            if any(used_labels == string(label))
+                continue;
+            end
+            used_labels(end+1, 1) = string(label); %#ok<AGROW>
+            U = project_solution_to_basis(-rec.U, rec.B, B, Mat);
+            anchors{end+1, 1} = make_anchor( ...
+                label, U, ...
+                'lambda_scaled_prior_concave_signflip', ...
+                'lambda_scaled_negation_seed', ...
+                rec.N, rec.M, rec.lambda, rec.cluster_id); %#ok<AGROW>
+        end
+    end
+end
+
+function data = load_prior_concave_metadata(metadata_path)
+    wanted = {'q', 'equation', 'branch_tracking', 'accepted_cluster_records'};
+    vars = string({whos('-file', metadata_path).name});
+    present = wanted(ismember(string(wanted), vars));
+    if isempty(present)
+        data = struct();
+    else
+        data = load(metadata_path, present{:});
+    end
+end
+
+function metadata_paths = prior_concave_metadata_paths(cfg)
+    metadata_paths = {};
+    explicit_path = strtrim(string(cfg.prior_concave_metadata_path));
+    if explicit_path ~= ""
+        if isfile(explicit_path)
+            metadata_paths = {char(explicit_path)};
+        end
+        return;
+    end
+
+    output_root = fullfile('output', cfg.output_root);
+    if ~isfolder(output_root)
+        return;
+    end
+    files = dir(fullfile(output_root, '*', 'run_metadata.mat'));
+    if isempty(files)
+        return;
+    end
+    [~, order] = sort([files.datenum], 'descend');
+    files = files(order);
+    max_files = min(3, numel(files));
+    metadata_paths = cell(max_files, 1);
+    for i = 1:max_files
+        metadata_paths{i} = fullfile(files(i).folder, files(i).name);
+    end
+end
+
+function tf = metadata_is_compatible(data, q, cfg)
+    tf = isfield(data, 'branch_tracking') ...
+        && isfield(data, 'accepted_cluster_records') ...
+        && ~isempty(data.branch_tracking);
+    if ~tf
+        return;
+    end
+    if isfield(data, 'q') && abs(data.q - q) > 1e-12
+        tf = false;
+        return;
+    end
+    if isfield(data, 'equation') && isfield(data.equation, 'id')
+        tf = string(data.equation.id) == string(cfg.equation.id);
+    end
+end
+
+function rows = prior_concave_rows(branch_tracking, lambda, cfg)
+    if isempty(branch_tracking)
+        rows = branch_tracking;
+        return;
+    end
+    rows = branch_tracking(abs(branch_tracking.lambda - lambda) <= 1e-14, :);
+    if isempty(rows)
+        return;
+    end
+    if ismember('representative_final_concave', rows.Properties.VariableNames)
+        rows = rows(rows.representative_final_concave, :);
+    elseif ismember('representative_max_hessian_eig', rows.Properties.VariableNames)
+        rows = rows(rows.representative_max_hessian_eig <= cfg.final_concave_tol, :);
+    else
+        rows = rows([], :);
     end
 end
 
@@ -794,18 +885,9 @@ function U = make_rhs_poisson_seed(lambda, q, update_count, B, Mat)
     r_dense = linspace(0, 1, 1601).';
     u_ref = zeros(size(r_dense));
     for it = 0:update_count
-        neg_u_ref = -u_ref;
-        if any(neg_u_ref < -1e-13) && ~is_integer_q(q)
-            error('disk_rhs_lambdasq_neguq:poissonPositiveU', ...
-                'Poisson seed encountered positive u_ref for non-integer q.');
-        end
-        neg_u_ref = max(neg_u_ref, 0);
-        rhs = sqrt(2) * abs(lambda) * (1 + neg_u_ref.^q);
-        inner = cumtrapz(r_dense, r_dense .* rhs);
-        integrand = zeros(size(r_dense));
-        integrand(2:end) = inner(2:end) ./ r_dense(2:end);
-        integral_from_zero = cumtrapz(r_dense, integrand);
-        u_ref = integral_from_zero - integral_from_zero(end);
+        source = rhs_poisson_source_from_reference( ...
+            u_ref, lambda, q, +1, 'convex Poisson seed');
+        u_ref = radial_poisson_values_from_source(r_dense, source);
     end
     U = radial_values_to_coefficients(r_dense, u_ref, B, Mat);
 end
@@ -815,24 +897,30 @@ function U = make_rhs_poisson_dome_seed(lambda, q, c, B, Mat)
     u_ref = c * (1 - r_dense.^2);
     update_count = 2;
     for it = 0:update_count
-        if ~is_integer_q(q) && any(u_ref > 1e-13)
-            error('disk_rhs_lambdasq_neguq:domePositiveU', ...
-                'Dome seed requires even-integer q when u_ref is positive.');
-        end
-        neg_u_ref = -u_ref;
-        if is_integer_q(q)
-            neg_u_pow = neg_u_ref .^ round(q);
-        else
-            neg_u_pow = max(neg_u_ref, 0) .^ q;
-        end
-        rhs = -sqrt(2) * abs(lambda) * (1 + neg_u_pow);
-        inner = cumtrapz(r_dense, r_dense .* rhs);
-        integrand = zeros(size(r_dense));
-        integrand(2:end) = inner(2:end) ./ r_dense(2:end);
-        integral_from_zero = cumtrapz(r_dense, integrand);
-        u_ref = integral_from_zero - integral_from_zero(end);
+        source = rhs_poisson_source_from_reference( ...
+            u_ref, lambda, q, -1, 'concave dome seed');
+        u_ref = radial_poisson_values_from_source(r_dense, source);
     end
     U = radial_values_to_coefficients(r_dense, u_ref, B, Mat);
+end
+
+function source = rhs_poisson_source_from_reference( ...
+        u_ref, lambda, q, sign_value, seed_name)
+    [rhs, ~, invalid_power] = rhs_values(u_ref, lambda, q);
+    bad = invalid_power | ~isfinite(rhs) | rhs < 0;
+    if any(bad)
+        error('disk_rhs_lambdasq_neguq:badPoissonSource', ...
+            '%s produced invalid RHS values for the current equation.', seed_name);
+    end
+    source = sign_value * sqrt(2 * rhs);
+end
+
+function u = radial_poisson_values_from_source(r_dense, source)
+    inner = cumtrapz(r_dense, r_dense .* source);
+    integrand = zeros(size(r_dense));
+    integrand(2:end) = inner(2:end) ./ r_dense(2:end);
+    integral_from_zero = cumtrapz(r_dense, integrand);
+    u = integral_from_zero - integral_from_zero(end);
 end
 
 function U = radial_values_to_coefficients(r_src, u_src, B, Mat)
@@ -1095,6 +1183,8 @@ function J_spec = lambdasq_neguq_jacobian(U, t, lambda, q, B, Mat) %#ok<INUSD>
 end
 
 function [rhs, minus_fprime, invalid_power] = rhs_values(u, lambda, q)
+    % Equation hook: when changing RHS, update this function, the matching
+    % derivative returned as -f'(u), and equation_capabilities().
     neg_u = -u;
     invalid_power = false(size(u));
     if is_integer_q(q)
@@ -1482,7 +1572,7 @@ function pairwise_table = accepted_pairwise_table(case_table, solutions, B, Mat)
 end
 
 function tbl = build_sign_flipped_convex_diagnostics(case_table, solutions, q, cfg)
-    if isempty(case_table) || ~is_even_integer_q(q)
+    if isempty(case_table) || ~cfg.equation.signflip_convex_closure
         tbl = empty_sign_flipped_convex_diagnostics_table();
         return;
     end
@@ -2041,6 +2131,8 @@ function opts = parse_probe_options(varargin)
     opts = struct('dry_run', false, ...
         'gallery_profile', "base", ...
         'prolongation_mode', "accepted_clusters", ...
+        'auto_prior_concave_signflip_seeds', true, ...
+        'prior_concave_metadata_path', "", ...
         'include_concave_mirror_seeds', false);
     if mod(numel(varargin), 2) ~= 0
         error('disk_rhs_lambdasq_neguq:badOptions', ...
@@ -2068,6 +2160,10 @@ function opts = parse_probe_options(varargin)
                         'prolongation_mode must be accepted_clusters or accepted_cases.');
                 end
                 opts.prolongation_mode = value;
+            case "auto_prior_concave_signflip_seeds"
+                opts.auto_prior_concave_signflip_seeds = logical(value);
+            case "prior_concave_metadata_path"
+                opts.prior_concave_metadata_path = string(value);
             case "include_concave_mirror_seeds"
                 opts.include_concave_mirror_seeds = logical(value);
             otherwise
@@ -2103,16 +2199,29 @@ function output_root = output_root_for_mode(run_opts)
     end
 end
 
+function equation = equation_capabilities(q)
+    signflip = is_even_integer_q(q);
+    equation = struct( ...
+        'id', 'lambdasq_one_plus_neguq_sq', ...
+        'display', 'det(D2u)=lambda^2*(1+(-u)^q)^2', ...
+        'rhs_depends_on_lambda_squared', true, ...
+        'poisson_seed_uses_rhs_values', true, ...
+        'signflip_convex_closure', signflip, ...
+        'positive_reference_allowed_for_seed', signflip, ...
+        'signflip_reason', ...
+            'In 2D det(-D2u)=det(D2u); for even integer q, (-(-u))^q=(-u)^q after u->-u.');
+end
+
 function scaling = seed_scaling_metadata()
     scaling = struct( ...
         'radial_convex_ladder', 'abs(lambda)*m*0.5*(r^2-1)', ...
         'legacy_normalized_parabola', ...
             'empirical_absolute_amplitude_not_lambda_scaled', ...
-        'poisson_source', 'sqrt(2)*abs(lambda)*(1+(-u_ref)^q)', ...
+        'poisson_source', 'sqrt(2*rhs_values(u_ref,lambda,q))', ...
         'convex_filtered_eigen_centers', ...
             'abs(lambda)*m*0.5*(r^2-1)', ...
         'lambda_scaled_negation_seeds', ...
-            'official even-q sign-flip seeds from Poisson domes and prior track 9', ...
+            'official sign-flip seeds from Poisson domes and prior compatible concave branches when equation_capabilities certifies u->-u symmetry', ...
         'even_q_concave_mirror_seeds', ...
             'supplementary_basin_probe_sign_mirrors_for_even_q_only', ...
         'basin_probes', 'supplementary_basin_probe_not_official_evidence');
@@ -2222,6 +2331,8 @@ function write_readme(output_dir, q, lambda_grid, N_grid, M_grid, cfg, ...
     fprintf(fid, '- Solver path: tmp-local residual, Jacobian, Newton loop, and homotopy wrapper in `tmp/production_branch_probe/run_disk_rhs_lambdasq_one_plus_neguq_sq_probe.m`.\n');
     fprintf(fid, '- Gallery profile: `%s`.\n', cfg.gallery_profile);
     fprintf(fid, '- Prolongation mode: `%s`.\n', cfg.prolongation_mode);
+    fprintf(fid, '- Auto prior concave sign-flip seeds: `%d`.\n', ...
+        cfg.auto_prior_concave_signflip_seeds);
     fprintf(fid, '- Include even-q concave mirror seeds: `%d`.\n', ...
         cfg.include_concave_mirror_seeds);
     if string(cfg.prolongation_mode) == "accepted_cases"
@@ -2239,7 +2350,7 @@ function write_readme(output_dir, q, lambda_grid, N_grid, M_grid, cfg, ...
     else
         fprintf(fid, '- q is integer, so `(-u)^q` remains real even if a numerical iterate has `u>0`; positive-u samples are still reported.\n\n');
     end
-    if is_even_integer_q(q)
+    if cfg.equation.signflip_convex_closure
         fprintf(fid, '- Even-integer q sign symmetry is exact in 2D: accepted concave solutions are postprocessed as `sign_flipped_convex` solutions via `u_flip=-u`.\n\n');
     else
         fprintf(fid, '- Even-integer q sign symmetry is not active, so no sign-flipped convex closure is claimed.\n\n');
@@ -2254,9 +2365,9 @@ function write_readme(output_dir, q, lambda_grid, N_grid, M_grid, cfg, ...
         fprintf(fid, '- A2. High-amplitude dense profile adds radial multipliers `m=[10,14,18,20,28,32,40,48,64]`, high-amplitude convex-filtered eigen centers `m=[12,16,24,32]`, and six supplementary high-amplitude basin probes. These added anchors are labelled with the `highamp_` prefix or `high_amplitude` family names.\n');
     end
     fprintf(fid, '- B. Legacy normalized parabola seeds keep empirical absolute amplitudes `a0080` through `a0240`; they are labelled `empirical_absolute_seed` and are not mixed into lambda-scaled official evidence.\n');
-    fprintf(fid, '- C. Poisson/semi-implicit seeds use this RHS: source `sqrt(2)*abs(lambda)*(1+(-u_ref)^q)`, with convexify metadata recorded.\n');
-    if is_even_integer_q(q)
-        fprintf(fid, '- D. Lambda-scaled negation seeds add `negdome_uref_c*` anchors from positive Poisson domes and `negtrack9_N*` anchors from the prior accepted concave track 9; they use `evidence_role=lambda_scaled_negation_seed` and count as official lambda-scaled evidence.\n');
+    fprintf(fid, '- C. Poisson/semi-implicit seeds are RHS-driven: source `sqrt(2*f(u_ref))` is computed through `rhs_values`, with convexify metadata recorded.\n');
+    if cfg.equation.signflip_convex_closure
+        fprintf(fid, '- D. Lambda-scaled negation seeds add `negdome_uref_c*` anchors from positive Poisson domes and `negpriorconcave_N*_cluster*` anchors discovered from prior compatible accepted-concave runs; they use `evidence_role=lambda_scaled_negation_seed` and count as official lambda-scaled evidence.\n');
     end
     fprintf(fid, '- E. Convex-filtered eigen perturbation centers use `abs(lambda)*m*0.5*(r^2-1)` and Hessian-convexity filtering.\n');
     fprintf(fid, '- F. Supplementary pure eigen, legacy blend, and large eigen blend probes are marked `evidence_role=basin_probe` and are not mixed into official convex evidence.\n');
@@ -2420,8 +2531,8 @@ function write_readme(output_dir, q, lambda_grid, N_grid, M_grid, cfg, ...
     end
 
     fprintf(fid, '## Sign-Flipped Convex Diagnostics\n\n');
-    if ~is_even_integer_q(q)
-        fprintf(fid, 'No sign-flipped convex diagnostics are emitted because q is not an even integer.\n\n');
+    if ~cfg.equation.signflip_convex_closure
+        fprintf(fid, 'No sign-flipped convex diagnostics are emitted because the current equation capabilities do not certify `u -> -u` symmetry.\n\n');
     elseif isempty(sign_flipped_convex_diagnostics)
         fprintf(fid, 'No accepted concave cases passed `final_max_hessian_eig <= %.1e`.\n\n', ...
             cfg.final_concave_tol);
