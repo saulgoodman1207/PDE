@@ -5,6 +5,8 @@ function make_sg_solution_shape_figures()
     this_dir = fileparts(mfilename('fullpath'));
     worktree_root = fileparts(fileparts(this_dir));
     addpath(genpath(fullfile(worktree_root, 'disk_u0_anchor')));
+    addpath(fullfile(worktree_root, 'research_u0_multisolve', ...
+        'liwang_reference'));
 
     sg_dir = fullfile(worktree_root, 'output', ...
         'disk_sg_state_examples_for_paper', '20260519_182537');
@@ -60,7 +62,11 @@ function make_sg_solution_shape_figures()
 
     stem = fullfile(this_dir, ...
         'example5_exp_neg_u_lambda1_two_convex_solution_shapes_sg');
-    exportgraphics(fig, stem + ".pdf", 'ContentType', 'vector');
+    % MATLAB's vector PDF export can render text glyphs as filled boxes after
+    % inclusion in XeLaTeX on this Windows toolchain. Keep the same plotting
+    % pipeline, but rasterize the PDF export so labels are embedded reliably.
+    exportgraphics(fig, stem + ".pdf", 'ContentType', 'image', ...
+        'Resolution', 600);
     exportgraphics(fig, stem + ".png", 'Resolution', 600);
     close(fig);
 end
