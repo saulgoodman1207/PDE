@@ -1,0 +1,15 @@
+lambda,branch,center_depth_a
+0.5625,shallow branch,0.52948
+0.5625,deep branch,0.7515
+0.56875,shallow branch,0.56711
+0.56875,deep branch,0.70529
+0.571875,shallow branch,0.60169
+0.571875,deep branch,0.66646
+0.5726806640625,shallow branch,0.62386
+0.5726806640625,deep branch,0.6432
+0.572705078125,shallow branch,0.62547
+0.572705078125,deep branch,0.64155
+0.572756958007812,shallow branch,0.63168
+0.572756958007812,deep branch,0.63527
+0.572759628295898,SG one-cluster candidate,0.63372
+0.57275972366333,no ODE root upper bound,

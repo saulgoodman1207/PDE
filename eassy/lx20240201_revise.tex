@@ -1,0 +1,1403 @@
+\documentclass[10pt,reqno]{amsart}
+\usepackage{placeins}
+\usepackage{amssymb,version,graphicx,fancybox,pifont}
+\usepackage{multirow}
+%\usepackage[notcite,notref]{showkeys}
+\usepackage{url,hyperref}
+\hypersetup{hidelinks}
+\usepackage{mathrsfs}
+\usepackage{amsmath}
+\usepackage{subfigure}
+\usepackage{enumerate}
+\usepackage{booktabs}
+\usepackage{braket}
+\usepackage{cleveref}
+\usepackage{bm}
+\setlength{\textwidth}{36pc} \setlength{\textheight}{50pc}
+\setlength{\oddsidemargin}{.5cm} \setlength{\evensidemargin}{.5cm}
+\catcode`\@=11
+\@addtoreset{equation}{section}   % Makes \section reset 'equation' counter.
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+\@addtoreset{table}{section}   % Makes \section reset 'table' counter.
+\renewcommand\thefigure{\thesection.\@arabic\c@figure}
+\@addtoreset{figure}{section}   % Makes \section reset 'figure' counter.
+\renewcommand\thetable{\thesection.\@arabic\c@table}
+\newcommand{\xiaowuhao}{\fontsize{9pt}{\baselineskip}\selectfont}
+\renewcommand{\baselinestretch}{1.1}
+\overfullrule=0pt \topmargin=0pt
+ \newcommand{\new}{\newcommand*}
+ \new{\rnew}{\renewcommand*}
+  \new{\newe}{\newenvironment*}
+ \new{\stl}{\setlength}
+ \stl{\arraycolsep}{0.5mm}
+\renewcommand {\thefootnote}{\fnsymbol{footnote}}
+\newtheorem{assumption}{Assumption}[section]
+
+%%% Coloring the comment as blue
+%\renewcommand\thefigure{\thesection.\arabic{figure}}
+%\renewcommand\thetable{\thesection.\arabic{table}}
+
+%======================================================%
+%== Command for Equations, Theorems and Lemmas etc. ===%
+%======================================================%
+
+\newcommand{\atom}[2]{{\scriptsize\begin{array}{c} #1\\[-1mm] #2 \end{array}}}
+\newcommand{\refl}[1]{Lemma~{\rm \ref{#1}}}
+\newcommand{\reft}[1]{Theorem~{\rm \ref{#1}}}
+\newtheorem{thm}{\bf Theorem}
+\newtheorem{col}{Corollary}[section]
+\newtheorem{prop}{Proposition}[section]
+\renewcommand{\thethm}{\arabic{section}.\arabic{thm}}
+\newenvironment{theorem}{\begin{thm}} {\end{thm}}
+\newtheorem{lmm}{\bf Lemma}
+\renewcommand{\thelmm}{\arabic{section}.\arabic{lmm}}
+\newenvironment{lemma}{\begin{lmm}}{\end{lmm}}
+\theoremstyle{remark}
+\newtheorem{rem}{Remark}[section]
+\theoremstyle{definition}
+\newtheorem{defn}{Definition}[section]
+\usepackage{multirow}
+%Equation number
+\renewcommand{\theequation}{\arabic{section}.\arabic{equation}}
+\newcommand{\nnmb}{ \nns \nonumber }
+\newcommand{\refe}[1]{{\rm (\ref{#1})}}
+\newcommand {\bgeq}[1]{\begin{equation}\label{#1}}
+\newcommand \edeq {\end{equation}}
+\newcommand \bgth {\begin{theorem}\label}
+\newcommand \edth {\end{theorem}}
+\newcommand \bglm {\begin{lemma}\label}
+\newcommand \edlm {\end{lemma}}
+\newcommand {\bgar}[1]{\begin{array}{#1}}
+\newcommand {\edar}{\end{array}}
+\newcommand{\re}[1]{(\ref{#1})}
+\newcommand{\ree}[2]{(\ref{#1})--(\ref{#2})}
+\newtheorem{remark}{Remark}
+%=============================%
+%== New defined commands =====%
+%=============================%
+\newcommand \dint {\displaystyle \int}
+\newcommand \dsum {\displaystyle\sum}
+\renewcommand \dfrac{\displaystyle\frac}
+\newcommand \lang {\big\langle}
+\newcommand \rang {\big \rangle}
+%\newcommand \Lbd {\Lambda}
+\newcommand \Lbd {I}
+\newcommand \plx {\partial_x}
+\newcommand \af  {\alpha}
+\newcommand \bt  {\beta}
+\newcommand \gm   {\gamma}
+\newcommand \dt  {\delta}
+\newcommand \nt  {\af,\bt,\gamma ,\dt}
+\newcommand {\h}[1] {\mathcal {#1}}
+\def \wt {\chi^{(\af,\bt)}}
+\def \cs {\mathcal S}
+\def \cv { X}
+\def \cal {\mathcal}
+\def \wu {\widetilde u}
+\def \us {\widetilde u^*}
+\def \nns {\\[7pt]}
+\def \ns {\\[8pt]}
+\def \edf {$~~\rule[0mm]{2mm}{2mm}$}
+%\def \Pi {\mathcal I}
+\def \ui {u_N^k}
+\def \lbd {\lambda}
+\def \om {\omega}
+\def \hp {\mathbb  P}
+\def \Om {\Omega}
+\def \thj {\theta_j}
+
+\usepackage{algorithm, algorithmic}
+\renewcommand{\algorithmicrequire}{ \textbf{Input:}} %Use Input in the format of Algorithm
+\renewcommand{\algorithmicensure}{ \textbf{Output:}} %UseOutput in the format of Algorithm
+\usepackage{flafter}
+\usepackage{placeins}
+
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+
+\title[Spectral-Galerkin branch search for the Monge-Amp\`{e}re equation]{Spectral-Galerkin methods and anchored homotopy for multiple convex solutions of the Monge-Amp\`{e}re equation}
+%% Place all authors' names in [ ] shown as running head;
+ %% No more than 40 letters. Leave { } empty
+ %% Please use `and' to connect the last two names if appliable
+\author[L. Jin, Z. Li, P. Wang and L. Li]{}
+
+%% It is required to enter MSC and Keywords.
+\subjclass{Primary: 65N35, 65N12, 65N15, 35J96}
+\keywords{Monge-Amp\`{e}re equation, Legendre-Galerkin method, Fourier-Legendre method,
+anchored homotopy, disk spectral method}
+%
+%%% Email address of the comuncating author is required.
+%%% You may list email addresses of all other authors, seperatly.
+%%\email{zqwang@shnu.edu.cn} \email{zqwang@shnu.edu.cn}
+%
+%%% Put your short thanks below. For long thanks/acknowlegements,
+%%%please go to the last acknowlegement section.
+\thanks{$^\dag$Corresponding author  email:  zxli@shnu.edu.cn. \\ \indent The work was partially supported by the NNSF of China (No.\:12271366, 11871043, 12171322), the NSF of Shanghai, China (No.\:22ZR1445500, 21ZR1447200) and the Science and Technology Innovation Plan of Shanghai (No.\:23JC1403200).}
+
+\begin{document} \maketitle
+%% Enter the first author's name and address:
+\centerline{ Lixiang Jin, Zhaoxiang Li$^{\dag}$, Peipei Wang and Lijun Yi}
+%\scshape
+%\medskip
+%{\footnotesize
+% %% please put the address of the first author
+ \centerline{ Department of  Mathematics, Shanghai Normal University, Shanghai,
+200234, P.R. China}
+ %% Do not forget to end the {\footnotesize by the sign }
+
+%\medskip
+
+%\centerline{\scshape Yan-na Wu}
+%\medskip
+%{\footnotesize
+% %% please put the address of the second author
+% \centerline{ Department of  Mathematics, Shanghai Normal University, Shanghai,
+%200234, P.R. China}
+%   \centerline{Other lines, Springfield, MO 65801-2604, USA}
+%} %
+%
+%\bigskip
+
+%% The name of the associate editor will be entered by an editorial staff
+% \centerline{(Communicated by Zhi-Min Zhang
+%)}
+%%-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------%%
+\begin{abstract}
+In this paper, we develop weak-moment spectral-Galerkin methods for numerically solving fully nonlinear Monge-Amp\`{e}re equations and study them as a tool for recovering the multiple convex branches predicted by the 1992 multiplicity theorem of X.-J.~Wang. On rectangular domains, we use a Legendre-Galerkin basis and impose the quadrature weak residual against the homogeneous test basis; on the disk, we use a Fourier-Legendre polar basis with the same weak-moment residual framework. To search for multiple convex branches, we combine these discretizations with an anchored homotopy in coefficient space, a multi-level spectral prolongation, and an ODE-root seeding procedure derived from a one-dimensional radial shooting problem. Numerical experiments on the disk demonstrate spectral accuracy on a manufactured convex solution and provide numerical evidence consistent with Wang's critical-parameter scenario: two ODE-root matched convex branches in the subcritical regime, a one-cluster representative at a numerically localized fold window, and loss of admissible radial shooting roots beyond it.
+\end{abstract}
+
+%%-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------%%
+\section{Introduction}
+The Monge-Amp\`ere equation is a central fully nonlinear elliptic equation with applications in differential geometry, meteorology, cosmology, economics, and optimal mass transportation \cite{Berry, Caffarelli, Evans, Mak,John}. This paper concerns the numerical approximation of convex solutions of Monge-Amp\`ere type Dirichlet problems of the form
+\begin{equation}
+  \begin{cases} \label{eq1}
+    {\rm det}(D^{2}u)(x,y)=\mathcal{G}(x,y,u,\nabla u),      \qquad  (x,y) \in \Omega,  \\
+    u(x,y)=g(x,y),               \qquad \;\;\;\;\;\;\;\;\;\;\;\;\; (x,y) \in  \partial  \Omega,
+  \end{cases}
+\end{equation}
+where $\Omega \subset {\mathbb{R}}^2$ is a bounded convex domain and
+\begin{equation*}
+    {\rm det}(D^{2}u)=\frac{\partial^2 u}{\partial x^2}\frac{\partial^2 u}{\partial y^2}-\big(\frac{\partial^2 u}{\partial x \partial y}\big)^2
+\end{equation*}
+denotes the determinant of the Hessian matrix. Convexity is not merely a qualitative property in this problem: it is the condition under which the Monge-Amp\`ere operator becomes elliptic, and uniqueness for the classical Dirichlet problem is usually understood within the cone of convex functions \cite{Cristian01, Gilbarg2001, Trudinger}.
+
+The main motivation for this work is the multiplicity theory of Wang from 1992, recalled in Section 2. For eigenvalue-type Monge-Amp\`ere problems
+\[
+    \det(D^2u)=\lambda f(x,u,\nabla u),\qquad u|_{\partial\Omega}=0,
+\]
+that theory predicts a critical-parameter picture: below a threshold $\lambda_\ast$ there can be at least two convex solutions, at the threshold at least one remains, and above the threshold no convex solution exists under the hypotheses of the theorem. This result is analytic and nonconstructive; it identifies a branch structure but does not provide a direct numerical procedure for locating the branches, distinguishing them, or following them toward the terminal parameter.
+
+Numerically recovering this branch structure is difficult for several reasons. The equation is fully nonlinear and the admissible solution set is constrained by convexity. Different convex branches may have different depths while satisfying the same boundary condition, so a single Newton solve from a single initial guess can easily see only one basin of attraction. Moreover, for disk problems the discretization should respect both the polar geometry and the regularity condition at the origin. These features make the problem a useful test case for high-order spectral discretization coupled with a branch-search strategy.
+
+Existing numerical methods for Monge-Amp\`ere equations include augmented Lagrangian and mixed formulations \cite{AD001}, meshfree and radial-basis approaches \cite{IT001, IT002}, spline and collocation methods \cite{IT003}, finite difference schemes for viscosity or Aleksandrov solutions \cite{FBD01, FBD02}, and regularized finite element methods related to the vanishing moment approach \cite{XF01, XF03, HC01, XF06, XF02, XF05, HJ001}. These methods address important aspects of approximation, stability, and weak-solution convergence. The purpose of the present paper is different and narrower: we seek a spectral weak-form framework that can accurately resolve smooth convex branches and provide numerical evidence for the multiplicity scenario predicted by Wang's theorem.
+
+To this end, we develop spectral-Galerkin weak-moment discretizations and combine them with an anchored homotopy continuation strategy. On rectangular domains, we use a Legendre-Galerkin basis and test the nonlinear grid residual against the homogeneous basis by quadrature. On the disk, we use a Fourier-Legendre basis in polar coordinates, assemble Cartesian Hessian matrices from the polar basis, and impose the corresponding polar weak moments. In both geometries, the determinant is evaluated pointwise on a quadrature grid before the Galerkin moments are assembled. The homotopy starts from a prescribed anchor and deforms the equation toward the target problem, allowing different anchors and ODE-root seeded profiles to probe different solution branches.
+
+The main contributions of this paper are as follows.
+
+%\vskip -0.4in
+\begin{itemize}
+  \item We propose a weak-moment spectral-Galerkin discretization combined with an anchored homotopy and an ODE-root seeding procedure as a numerical pipeline for searching multiple convex branches of Monge-Amp\`ere type equations, and use it to recover, on six test problems, the subcritical two-branch and critical-window structure predicted by the 1992 theorem of X.-J.~Wang~\cite{Wang1992}.
+  \item We construct weak-moment spectral-Galerkin discretizations for Monge-Amp\`ere type equations on rectangular domains and on the disk. The disk method uses a Fourier-Legendre polar basis and Cartesian Hessian matrices compatible with the polar quadrature grid.
+  \item We design a multi-initial-value anchored homotopy and a multi-level spectral prolongation procedure for following solution branches from the anchor equation at $t=1$ to the target equation at $t=0$.
+  \item We diagnose the computed branches using weak-moment spectral residuals, independent grid residuals, sampled Hessian eigenvalue checks, and comparisons with ODE-root seeded radial profiles, and report that the observed terminal geometry differs between the polynomial / exponential examples of \S\ref{sec:numerics} and the gradient-dependent prescribed-curvature example: the former exhibit a one-sided approach toward the deep branch, while the latter shows a more balanced approach in which both branches move toward an intermediate center depth.
+\end{itemize}
+
+The rest of the paper is organized as follows. Section 2 summarizes the 1992 multiplicity result that motivates the numerical study. Section 3 introduces the anchored homotopy formulation and the homogeneous-boundary reduction. Section 4 constructs the weak-moment spectral-Galerkin discretizations on rectangular domains and on the disk. Section 5 describes the homotopy-prolongation solver, the ODE-root seeding procedure, and the branch-identification diagnostics. Section 6 presents numerical experiments designed to verify the accuracy of the method and to support the branch structure predicted by the theory. The final section gives concluding remarks.
+
+
+%%-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------%%
+\section{Theoretical background from the 1992 multiplicity result}
+
+The numerical experiments in this paper are motivated by the multiplicity theory developed by Wang in 1992 for Monge-Amp\`ere type equations \cite{Wang1992}. That work studies convex solutions of
+\begin{equation}\label{eq:wang-general-ma}
+    \det(D^2u)=f(x,u,\nabla u)
+    \quad \hbox{in } \Omega,
+\end{equation}
+under Dirichlet or Neumann boundary conditions, where $\Omega\subset\mathbb R^n$ is a bounded uniformly convex domain with smooth boundary. The paper then focuses, in its eigenvalue-type part, on the zero Dirichlet problem
+\begin{equation}\label{eq:wang-lambda-problem}
+    \begin{cases}
+        \det(D^2u)=\lambda f(x,u,\nabla u), & x\in\Omega,\\
+        u=0, & x\in\partial\Omega,
+    \end{cases}
+\end{equation}
+and considers convex solutions. Because a convex function with zero boundary values is nonpositive in the interior, the different branches are naturally distinguished by their interior depth and Hessian positivity.
+
+The theoretical mechanism in Wang's paper is not a numerical continuation argument. It is based on a priori estimates for convex solutions, compactness of the solution operator, comparison principles for the Monge-Amp\`ere measure, and topological degree. These tools lead to a global existence and nonexistence picture for \eqref{eq:wang-lambda-problem}. In a simplified form, the main conclusion used as the reference point for our computations can be paraphrased as follows.
+
+\medskip
+\noindent\textit{Wang's multiplicity theorem~\cite{Wang1992}, paraphrased.}\ \itshape
+Under the hypotheses required in~\cite{Wang1992} for the Dirichlet problem \eqref{eq:wang-lambda-problem} (positivity and regularity of $f$, suitable control of its growth in $\nabla u$, and a lower-growth condition on $f$ that drives the a priori estimates of the convex Monge-Amp\`ere measure), there exists a finite critical parameter $\lambda_\ast>0$ such that \eqref{eq:wang-lambda-problem} has at least two convex solutions for every $0<\lambda<\lambda_\ast$, has at least one convex solution at $\lambda=\lambda_\ast$, and has no convex solution for $\lambda>\lambda_\ast$.
+\upshape
+\medskip
+
+The statement above is reproduced here only as a structural reference for the experiments below; the precise hypotheses, constants, and proof are those of~\cite{Wang1992}. We do not verify the analytic hypotheses example-by-example, nor do we use the statement as a theorem of the present paper.
+
+The purpose of the present numerical study is therefore not to reprove the result above. Instead, the experiments are designed to illustrate and computationally support the branch structure it predicts. More specifically, we test whether a weak-moment spectral discretization combined with multi-initial-value homotopy continuation can
+\begin{itemize}
+    \item resolve more than one convex solution in the subcritical parameter range;
+    \item follow the detected branches toward a terminal parameter where the number of distinguishable convex branches decreases;
+    \item confirm the computed states by weak-moment residuals, independent grid residuals, and sampled Hessian eigenvalue diagnostics;
+    \item compare the numerically observed terminal parameter with the qualitative critical-threshold picture predicted by the theory.
+\end{itemize}
+Throughout the numerical sections, statements about branch loss, branch coalescence, or the location of $\lambda_\ast$ are therefore interpreted as computational evidence for the theoretical scenario, not as a replacement for the analytic existence proof.
+
+%%-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------%%
+\section{Homotopy formulation and variational form}
+
+To probe the multiple convex branches predicted by the multiplicity scenario of \S2, we embed the Monge-Amp\`ere equation into a one-parameter family that starts from a prescribed convex anchor and continuously deforms to the target equation. Different anchors then provide different starting points for the branch search.
+
+Let $\mathcal{G}$ denote the right-hand side of the Monge-Amp\`ere type equation, where $\mathcal{G}$ may depend on the solution and its gradient. Given an initial function $u_0$ satisfying $u_0=g$ on $\partial\Omega$, we consider the homotopy problem
+\begin{equation}\label{eq2}
+    \begin{cases}
+        \begin{aligned}
+       t\bigl(u(x,y)-u_0(x,y)\bigr) +(1-t)\left[{\rm det}(D^2u)(x,y)-\mathcal{G}(x,y,u,\nabla u)\right]=0 , \quad  (x,y) \in  \Omega,
+        \end{aligned}\\
+        u(x,y)=g(x,y), \qquad  (x,y) \in  \partial \Omega .
+    \end{cases}
+\end{equation}
+At $t=1$, the solution is the prescribed initial function $u=u_0$. At $t=0$, the homotopy equation reduces to the target Monge-Amp\`ere problem.
+The aim is not only to approximate one solution, but also to compute different convex branches by continuing from several carefully chosen initial profiles.
+
+To use basis functions satisfying homogeneous boundary conditions, we decompose
+\[
+    u=U+U_b,\qquad U|_{\partial\Omega}=0,
+\]
+where $U_b$ is a boundary lifting of $g$. For the shifted unknown $U$, the lifted Monge-Amp\`ere residual is
+\begin{equation}\label{eq5}
+    \mathcal{R}(U)
+    =
+    {\rm det}(D^2(U+U_b))
+    -
+    \mathcal{G}\bigl(x,y,U+U_b,\nabla(U+U_b)\bigr).
+\end{equation}
+Using the two-dimensional identity for the determinant, the Hessian determinant in \eqref{eq5} can be written as
+\begin{equation*}
+    {\rm det}(D^2(U+U_b))
+    =
+    {\rm det}(D^2U)+E(U,U_b)+{\rm det}(D^2U_b),
+\end{equation*}
+where
+\begin{equation*}
+    E(U,U_b)=\frac{\partial^2U_b}{\partial x^2} \frac{\partial^2 U}{\partial y^2}
+    +\frac{\partial^2 U_b}{\partial y^2} \frac{\partial^2 U}{\partial x^2}
+    -2\frac{\partial^2 U_b}{\partial x \partial y}\frac{\partial^2 U}{\partial x \partial y}.
+\end{equation*}
+
+For simplicity, we take $\Omega =[a,b]\times [c,d]$, setting
+ \begin{equation} \label{eq4}
+        \begin{split}
+            U_b(x&,y)= \frac{b-x}{b-a} g_{-}^{1}(y)+ \frac{d-y}{d-c} \left(g_{-}^{2}(x) - \frac{b-x}{b-a} g_{-}^{1}(c) - \frac{x-a}{b-a} g_{+}^{1}(c) \right)\\
+            &+\frac{x-a}{b-a} g_{+}^{1}(y)+\frac{y-c}{d-c} \left( g_{+}^{2}(x) - \frac{b-x}{b-a} g_{-}^{1}(d)- \frac{x-a}{b-a} g_{+}^{1}(d)  \right),
+         \end{split}
+ \end{equation}
+where
+
+\begin{equation*}
+    g_{-}^{1}(y)=g(a,y),\quad g_{+}^{1}(y)=g(b,y),\quad g_{-}^{2}(x)=g(x,c),\quad g_{+}^{2}(x)=g(x,d).
+\end{equation*}
+
+After this lifting, the inhomogeneous boundary condition has been converted into a homogeneous one. If $u_0=U_0+U_b$ with $U_0\in H^2(\Omega)\cap H^1_0(\Omega)$, then the homotopy \eqref{eq2} can be written for the homogeneous unknown as
+\begin{equation}\label{eq6}
+    \mathcal{H}(U,t;U_0)
+    =
+    (1-t)\mathcal{R}(U)+t(U-U_0)=0,\qquad 0\leq t\leq 1 .
+\end{equation}
+At $t=1$, the equation has the known solution $U=U_0$. At $t=0$, it recovers the lifted target equation. Therefore, different choices of $U_0$ can be used to probe different basins of attraction of the nonlinear equation. The corresponding Galerkin weak form is to find $U(t)\in H^2(\Omega)\cap H^1_0(\Omega)$ such that
+\begin{equation}\label{eq6-weak}
+    \bigl(\mathcal{H}(U,t;U_0),v\bigr)=0,
+    \qquad \forall v\in H^2(\Omega)\cap H^1_0(\Omega).
+\end{equation}
+In the spectral discretization below, \eqref{eq6-weak} is realized by evaluating $\mathcal{H}$ on the quadrature grid and then testing the resulting grid residual against the spectral basis functions by quadrature.
+
+%%-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------%%
+\section{Spectral-Galerkin discretizations} % Discretization and solution methods
+In this section, we establish the spectral-Galerkin discretizations of the homotopy formulation \eqref{eq6}. The same spectral bases, coefficient transforms, derivative matrices, and quadrature weak moments used for the Monge-Amp\`ere operator are retained; only the equation-dependent residual is replaced by the homotopy residual $\mathcal{H}(U,t;U_0)$.
+
+\subsection{Legendre-Galerkin weak-moment method}
+The Legendre polynomials are the Jacobi polynomials with the uniform weight $\omega(x)\equiv 1$.
+Let $L_n(x)$ denote the Legendre polynomial of degree $n$, and let $\mathcal{P}_N$ denote the set of polynomials of degree at most $N$. We collect below the formulas \cite{JS02} used in this paper.
+
+Firstly, the Legendre polynomials $L_n(x)$ satisfy the orthogonality relation over the interval $[-1,1]$,
+\begin{equation}\label{orthogonality}
+  \int_{-1}^{1}L_n(x)L_m(x) dx=\gamma_n \delta_{mn}, \quad  \gamma_n=\frac{2}{2n+1},
+\end{equation}
+and the three-term recurrence relation
+\begin{equation}\label{three-term recurrence relation}
+  (n+1)L_{n+1}(x)=(2n+1)x L_{n}(x)-n L_{n-1}(x),\quad n \geqslant 1,
+\end{equation}
+where $L_0(x)=1,~L_1(x)=x$.
+
+Additionally, the following  derivative recurrence relations hold
+\begin{equation}\label{Derivative 3}
+  L_n^{\prime}(x)=\sum_{k=0 \atop k+n,odd}^{n-1} (2k+1)L_k(x),
+\end{equation}
+\begin{equation}\label{Derivative 1}
+  (2n+1)L_n(x)=L_{n+1}^{\prime}(x)-L_{n-1}^{\prime}(x), \quad  n \geq 1,
+\end{equation}
+\begin{equation}\label{Derivative 2}
+  L_n^{\prime\prime}(x)=\sum_{k=0 \atop k+n,even}^{n-2} (k+\frac{1}{2})(n(n+1)-k(k+1))L_k(x).
+\end{equation}
+
+Denoting $\{x_j, \omega_j\}_{j=0}^{N}$ as the set of Legendre-Gauss (LG) nodes and weights, the expression relating to Legendre-Gauss integration is precisely established as follows:
+\begin{equation}\label{Legendre-Gauss quadrature}
+  \int_{-1}^{1} f(x)g(x) \,dx=\sum_{j = 0}^{N} f(x_{j}) g(x_j)\omega_j ,\quad  \forall f \cdot g \in \mathcal{P}_{2N+1}.
+\end{equation}
+
+Furthermore, since the Lagrange interpolation polynomial $\mathcal{I}_N u$ relative to the LG points also belongs to $\mathcal{P}_N$, the backward discrete Legendre transform holds
+\begin{equation} \label{backward}
+  u(x_j)=(\mathcal{I}_N u)(x_j)=\sum_{n=0}^{N}\tilde{u}_nL_n(x_j), \quad   0\leqslant j \leqslant N.
+\end{equation}
+And the forward discrete Legendre transform
+\begin{equation}\label{forward}
+  \tilde{u}_n=\frac{1}{\gamma_n} \sum_{j=0}^N u(x_j)L_n(x_j)\omega_j, \quad 0\leq n \leq N
+\end{equation}
+ can be obtained by \eqref{orthogonality}.
+% Legendre-Galerkin spectral method
+
+Any bounded interval $[a,b]$ can be mapped to $[-1,1]$ by a linear change of variable. To simplify notation, we take $I=[-1,1]$ and $\Omega=I^2$.
+
+The approximation space is then defined as follows:
+ \begin{equation*}
+        X_N^0(I)=\{v \in \mathcal{P}_N(I):v(\pm 1)=0 \}, \quad  X_N^0(\Omega)=X_N^0(I) \otimes X_N^{0}(I) .
+ \end{equation*}
+
+ The Legendre-Galerkin approximation for the homotopy problem \eqref{eq6} is to find $U_N(t) \in X_N^0(\Omega)$ such that for any $v_N \in X_N^0(\Omega)$,
+ \begin{equation} \label{eq7}
+     \left(\mathcal{H}(U_N(t),t;U_0),v_N\right)=0.
+ \end{equation}
+
+Subsequently, we proceed with the construction of the matrix form for the spectral formulation \eqref{eq7}. Define the two-dimensional Legendre basis functions as
+$\Phi_{nm}(x,y)=\phi_n(x)\phi_m(y),$
+where $ \phi_n(x)=L_n(x)-L_{n+2}(x), ~n=0,\cdots,N-2$, and $\phi_m(y)$ is defined analogously. A direct calculation gives
+\begin{equation*}
+    {\rm span}\left\{ \Phi_{nm}(x,y) \right\}_{n,m=0}^{N-2} \subset X_N^0(\Omega).
+\end{equation*}
+Then the approximate solution can be expressed as a linear combination of basis functions. By rearranging the coefficients, we have
+\begin{equation} \label{x01}
+    U_{N}(t;x,y)=\sum_{n,m=0}^{N-2} \hat{U}_{nm}(t) \phi _n(x) \phi_m(y)= \sum_{n,m=0}^{N} \tilde{U}_{nm}(t) L_n(x) L_m(y),
+\end{equation}
+where $\{ \hat{U}_{nm}\}_{n,m=0}^{N-2}$ are the unknown coefficients in the homogeneous basis.
+In the following, all two-dimensional arrays are arranged according to the same lexicographic ordering. We introduce
+\[
+    \hat{\mathbf{U}}=(\hat{U}_{00},\cdots,\hat{U}_{(N-2)(N-2)})^T,\qquad
+    \tilde{\mathbf{U}}=(\tilde{U}_{00},\cdots,\tilde{U}_{NN})^T,
+\]
+\[
+    \mathbf{U}=(U_{00},\cdots,U_{NN})^T,\qquad
+    \bar{\mathbf{U}}=(\bar{U}_{00},\cdots,\bar{U}_{(N-2)(N-2)})^T .
+\]
+Here $\hat{\mathbf{U}}$ contains the unknown coefficients in the homogeneous basis, $\tilde{\mathbf{U}}$ contains the coefficients in the Legendre basis, $\mathbf{U}$ denotes the values on the LG tensor grid, and $\bar{\mathbf{U}}$ denotes the weak moments with respect to the homogeneous test basis.
+
+Let $I$ be the identity matrix, and let $B_1,\ldots,B_6$ be the one-dimensional transition matrices defined as follows:
+\begin{equation*}
+	\begin{split}
+		& b^2_{kj}=
+		\begin{cases}
+			\frac{1}{k+1/2} , \; \qquad \qquad  k=j,\\
+			0, \qquad \qquad \;\qquad \text{otherwise},
+		\end{cases}\\
+		&b^3_{kj}=
+		\begin{cases}
+			1 , \;\;\; \;\;\qquad k=j\;\text{and}  \;0 \leq k,j  \leq N-2,    \\
+			-1 , \;\; \; k=j+2 \;\text{and}  \; 0 \leq j  \leq N-2, 0 \leq k \leq N, \\
+			0, \qquad  \qquad \qquad  \text{otherwise},
+		\end{cases}\\
+		&b^5_{kj}=
+		\begin{cases}
+			(k+1/2)\big(j(j+1)-k(k+1)\big), \;\; (k+j)\; \text{is even and} \;k \leq j-2,    \\
+			0, \qquad  \qquad \qquad\qquad\;\;\;\;\;\qquad \qquad \text{otherwise},
+		\end{cases}\\
+		& b^6_{kj}=
+		\begin{cases}
+			2k+1 , \qquad (k+j)\; \text{is odd  and} \;0 \leq k  \leq j-1,  \\
+			0, \qquad  \qquad \;  \text{otherwise}.
+		\end{cases}
+	\end{split}
+\end{equation*}
+The matrix $B_1=(b^1_{ki})$ is the forward Legendre transform, $B_2=(b^2_{kj})$ is the Legendre mass matrix, $B_3=(b^3_{kj})$ maps the homogeneous coefficients to the Legendre coefficients, $B_4=(b^4_{ik})$ is the backward Legendre transform, and $B_5=(b^5_{kj})$ and $B_6=(b^6_{kj})$ represent the second- and first-order derivative relations, respectively.
+
+In accordance with the identities above, the unknown coefficients are related by
+\begin{equation}\label{x05}
+\begin{split}
+    &\tilde{\mathbf{U}}=(B_3\otimes B_3)\hat{\mathbf{U}},\qquad
+    \mathbf{U}=(B_4\otimes B_4)\tilde{\mathbf{U}},\\
+    &\bar{\mathbf{U}}=(B_3^T\otimes B_3^T)(B_2\otimes B_2)(B_1\otimes B_1)\mathbf{U}.
+\end{split}
+\end{equation}
+Thus the grid-to-moment weak form used below can be written as
+\[
+    T_1=(B_3^T\otimes B_3^T)(B_2\otimes B_2)(B_1\otimes B_1),
+    \qquad
+    \bar{\mathbf U}=T_1\mathbf U .
+\]
+To simplify the notation, we further denote
+\begin{equation}\label{x06}
+\begin{split}
+    &T_0=(B_4\otimes B_4)(B_3\otimes B_3),\\
+    &T_x=(B_4\otimes B_4)(I\otimes B_6)(B_3\otimes B_3),\qquad
+     T_y=(B_4\otimes B_4)(B_6\otimes I)(B_3\otimes B_3),\\
+    &T_2=(B_4\otimes B_4)(I\otimes B_5)(B_3\otimes B_3),\\
+    &T_3=(B_4\otimes B_4)(B_5\otimes I)(B_3\otimes B_3),\qquad
+     T_4=(B_4\otimes B_4)(B_6\otimes B_6)(B_3\otimes B_3).
+\end{split}
+\end{equation}
+Here $T_0$ maps the homogeneous coefficients to nodal values, $T_x$ and $T_y$ give the first derivatives on the LG grid, and $T_2$, $T_3$, and $T_4$ give the second derivatives corresponding to $\partial_{xx}$, $\partial_{yy}$, and $\partial_{xy}$, respectively.
+
+Let $\mathbf{b}$, $\mathbf{b}_{x}$, $\mathbf{b}_{y}$, $\mathbf{b}_{xx}$, $\mathbf{b}_{xy}$ and $\mathbf{b}_{yy}$ denote the values of the boundary lifting $U_b$ and its derivatives at the tensor-grid points. Then
+\[
+\begin{split}
+        \mathbf{u}      &=T_0\hat{\mathbf{U}}+\mathbf{b},\\
+        \mathbf{u}_{x}  &=T_x\hat{\mathbf{U}}+\mathbf{b}_{x},\qquad
+        \mathbf{u}_{y}  =T_y\hat{\mathbf{U}}+\mathbf{b}_{y},\\
+        \mathbf{u}_{xx} &=T_2\hat{\mathbf{U}}+\mathbf{b}_{xx},\qquad
+        \mathbf{u}_{xy} =T_4\hat{\mathbf{U}}+\mathbf{b}_{xy},\qquad
+        \mathbf{u}_{yy} =T_3\hat{\mathbf{U}}+\mathbf{b}_{yy}.
+\end{split}
+\]
+The nonlinear determinant is evaluated pointwise on the LG tensor grid and then tested against the homogeneous basis. Following the notation used for nonlinear weak moments, we set
+\begin{equation}\label{x07}
+\begin{split}
+    \bar{\mathbf U}^{(p)}
+    &=
+    T_1\left[
+    \bigl((T_2\hat{\mathbf U}+\mathbf b_{xx})
+    \circ (T_3\hat{\mathbf U}+\mathbf b_{yy})\bigr)^p
+    \right],\\
+    \bar{\mathbf U}^{(q)}
+    &=
+    T_1\left[
+    (T_4\hat{\mathbf U}+\mathbf b_{xy})^q
+    \right],
+\end{split}
+\end{equation}
+where $\circ$ denotes componentwise multiplication and the powers are also taken componentwise. For the Monge-Amp\`ere determinant considered here, $p=1$ and $q=2$. Therefore
+\[
+    T_1\left(\det(D^2(U_N+U_b))\right)
+    =
+    \left.\bar{\mathbf U}^{(p)}\right|_{p=1}
+    -
+    \left.\bar{\mathbf U}^{(q)}\right|_{q=2}.
+\]
+The boundary lifting is already included in \eqref{x07} through the vectors $\mathbf b_{xx}$, $\mathbf b_{yy}$ and $\mathbf b_{xy}$, so no separate expansion of $E(U,U_b)$ is needed in the assembled matrix formula.
+
+Let $\mathbf{x}$ and $\mathbf{y}$ be the coordinate vectors of the tensor-grid points. For a discrete initial value $\hat{\mathbf{U}}_0$, define
+\[
+    \mathbf{g}(\hat{\mathbf{U}})
+    =
+    \mathcal{G}\bigl(\mathbf{x},\mathbf{y},
+    T_0\hat{\mathbf U}+\mathbf b,
+    T_x\hat{\mathbf U}+\mathbf b_x,
+    T_y\hat{\mathbf U}+\mathbf b_y\bigr),
+\]
+where $\mathcal{G}$ is evaluated componentwise on the tensor grid. The grid residual for the homotopy equation is
+\begin{equation}\label{x08}
+    \mathbf{r}(\hat{\mathbf{U}};t,\hat{\mathbf{U}}_0)
+    =(1-t)\left[
+    (T_2\hat{\mathbf U}+\mathbf b_{xx})
+    \circ (T_3\hat{\mathbf U}+\mathbf b_{yy})
+    -(T_4\hat{\mathbf U}+\mathbf b_{xy})^2
+    -\mathbf{g}(\hat{\mathbf{U}})
+    \right]
+    +t\,T_0(\hat{\mathbf{U}}-\hat{\mathbf{U}}_0).
+\end{equation}
+
+The discrete mass matrix in the homogeneous basis is
+\[
+    M_N=T_1T_0.
+\]
+By discretizing the Galerkin weak form, the Legendre-Galerkin formulation \eqref{eq7} is equivalent to the weak-moment nonlinear algebraic system
+\begin{equation} \label{X316}
+\begin{split}
+    \mathcal{F}(\hat{\mathbf{U}};t,\hat{\mathbf{U}}_0)
+    :={}&
+    (1-t)T_1\left[
+    (T_2\hat{\mathbf U}+\mathbf b_{xx})
+    \circ (T_3\hat{\mathbf U}+\mathbf b_{yy})
+    -(T_4\hat{\mathbf U}+\mathbf b_{xy})^2
+    -\mathbf{g}(\hat{\mathbf U})
+    \right]\\
+    &\qquad\qquad\quad
+    +t\,M_N(\hat{\mathbf U}-\hat{\mathbf U}_0)
+    =0 .
+\end{split}
+\end{equation}
+This is exactly the quadrature weak equation $T_1\mathbf r=0$. The mass matrix appears only through the anchor term $T_1T_0(\hat{\mathbf U}-\hat{\mathbf U}_0)$.
+
+To derive the Newton matrix, let
+\[
+\begin{split}
+    \mathbf{g}_{u}
+    &=
+    \mathcal{G}_{u}\bigl(\mathbf{x},\mathbf{y},
+    T_0\hat{\mathbf U}+\mathbf b,
+    T_x\hat{\mathbf U}+\mathbf b_x,
+    T_y\hat{\mathbf U}+\mathbf b_y\bigr),\\
+    \mathbf{g}_{u_x}
+    &=
+    \mathcal{G}_{u_x}\bigl(\mathbf{x},\mathbf{y},
+    T_0\hat{\mathbf U}+\mathbf b,
+    T_x\hat{\mathbf U}+\mathbf b_x,
+    T_y\hat{\mathbf U}+\mathbf b_y\bigr),\\
+    \mathbf{g}_{u_y}
+    &=
+    \mathcal{G}_{u_y}\bigl(\mathbf{x},\mathbf{y},
+    T_0\hat{\mathbf U}+\mathbf b,
+    T_x\hat{\mathbf U}+\mathbf b_x,
+    T_y\hat{\mathbf U}+\mathbf b_y\bigr),
+\end{split}
+\]
+again evaluated componentwise. Since the second-derivative grid vectors in \eqref{x07} all depend on $\hat{\mathbf{U}}$, the derivative of the grid residual with respect to $\hat{\mathbf{U}}$ can be written explicitly as
+\begin{equation}\label{x09}
+    \begin{split}
+    J_{r}
+    ={}&(1-t)\Big[
+        \operatorname{diag}(T_3\hat{\mathbf{U}}+\mathbf{b}_{yy})T_2
+       +\operatorname{diag}(T_2\hat{\mathbf{U}}+\mathbf{b}_{xx})T_3
+       -2\operatorname{diag}(T_4\hat{\mathbf{U}}+\mathbf{b}_{xy})T_4\\
+       &\qquad
+       -\operatorname{diag}(\mathbf{g}_{u})T_0
+       -\operatorname{diag}(\mathbf{g}_{u_x})T_x
+       -\operatorname{diag}(\mathbf{g}_{u_y})T_y
+       \Big]
+       +t\,T_0 .
+    \end{split}
+\end{equation}
+Therefore the Jacobian matrix for \eqref{X316} is
+\begin{equation}\label{x10}
+    \mathcal{DF}(\hat{\mathbf{U}};t,\hat{\mathbf{U}}_0)
+    =
+    T_1J_r .
+\end{equation}
+If the right-hand side $\mathcal{G}$ is independent of $u_x$ or $u_y$, the corresponding derivative terms in \eqref{x09} are omitted. In particular, at $t=1$, \eqref{X316} reduces to $M_N(\hat{\mathbf{U}}-\hat{\mathbf{U}}_0)=0$; since $M_N$ is nonsingular, this is equivalent to the starting point $\hat{\mathbf U}=\hat{\mathbf U}_0$.
+
+\subsection{Fourier-Legendre spectral-Galerkin method on the disk}
+We now construct a Fourier-Legendre spectral-Galerkin discretization of the homotopy formulation \eqref{eq6} on the unit disk $\mathbb D=\{(x,y):x^2+y^2<1\}$. The construction follows the Fourier-Legendre disk framework of \cite{LW13}, adapted to the nonlinear Monge-Amp\`ere setting in three respects: (i) $4M+1$ rather than $2M+1$ angular nodes are used, for the nonlinear products in $\det(D^2u)$; (ii) Cartesian Hessian matrices $D_{xx},D_{yy},D_{xy}$ are assembled on the polar grid; (iii) the discrete equation is the unnormalized weak-moment system $E^TW_{\mathbb D}\mathbf R_{\rm grid}=0$. The radial-and-angular basis and the pole condition at $r=0$ are inherited from~\cite{LW13}.
+
+Under $x=r\cos\theta$, $y=r\sin\theta$ with $(r,\theta)\in(0,1)\times[0,2\pi)$, let $\{r_i,\omega_i\}_{i=0}^{N}$ be the shifted Legendre-Gauss nodes and weights on $(0,1)$ and set
+\begin{equation*}
+    \theta_\ell=\frac{2\pi\ell}{4M+1},\qquad \ell=0,1,\ldots,4M.
+\end{equation*}
+The discrete polar inner product on the tensor grid $\{(r_i,\theta_\ell)\}$ is
+\begin{equation}\label{eq3.2.1}
+    \langle f,g\rangle_{h,\mathbb D}
+    =\frac{2\pi}{4M+1}\sum_{\ell=0}^{4M}\sum_{i=0}^N f(r_i,\theta_\ell)\,g(r_i,\theta_\ell)\,r_i\,\omega_i,
+\end{equation}
+a discrete approximation of $\int_{\mathbb D}fg\,r\,dr\,d\theta$. Since $r_i\in(0,1)$ strictly, no formula below requires evaluation or division at the pole; the regularity at $r=0$ is imposed through the basis.
+
+Let $L_j(r)$ denote the shifted Legendre polynomial on $[0,1]$. The radial bases for the angularly independent ($k=0$) and Fourier ($k\geq 1$) modes are
+\begin{equation*}
+\begin{aligned}
+    \varphi_j(r) &= L_j(r)-L_{j+1}(r), & 0 &\leq j\leq N-1,\\
+    \psi_j(r)    &= L_j(r)-L_{j+2}(r), & 0 &\leq j\leq N-2,
+\end{aligned}
+\end{equation*}
+satisfying $\varphi_j(1)=0$ and $\psi_j(0)=\psi_j(1)=0$. The disk approximation space is
+\begin{equation*}
+\begin{split}
+    X_{M,N}^{\mathbb D}={\rm span}\Bigl\{&\psi_j(r)\sin(k\theta),\ \psi_j(r)\cos(k\theta):1\leq k\leq M,\ 0\leq j\leq N-2;\\
+    &\varphi_j(r):0\leq j\leq N-1\Bigr\},
+\end{split}
+\end{equation*}
+and any $U_{M,N}\in X_{M,N}^{\mathbb D}$ admits the expansion
+\begin{equation}\label{eq3.2.2}
+\begin{aligned}
+    U_{M,N}(t;r,\theta) ={}& \sum_{k=1}^M\sum_{j=0}^{N-2}\alpha_{kj}(t)\,\psi_j(r)\sin(k\theta) \\
+    &+ \sum_{j=0}^{N-1}\gamma_j(t)\,\varphi_j(r) \\
+    &+ \sum_{k=1}^M\sum_{j=0}^{N-2}\beta_{kj}(t)\,\psi_j(r)\cos(k\theta),
+\end{aligned}
+\end{equation}
+with $d_{M,N}=2M(N-1)+N$ degrees of freedom and $Q=(N+1)(4M+1)$ polar tensor-grid points. Three vectors will represent $U_{M,N}$, collecting respectively the spectral coefficients $\{\alpha_{kj},\gamma_j,\beta_{kj}\}$ in the order of \eqref{eq3.2.2}, the values on the polar tensor grid, and the weak moments under \eqref{eq3.2.1}:
+\begin{equation*}
+    \hat{\mathbf U}\in\mathbb R^{d_{M,N}},\qquad
+    \mathbf U\in\mathbb R^Q,\qquad
+    \bar{\mathbf U}\in\mathbb R^{d_{M,N}}.
+\end{equation*}
+
+The transition matrices below parallel those of \S4.1, with the angular factor trigonometric (equispaced) instead of Legendre-Gauss, and the polar Jacobian absorbed into the quadrature weight. The radial Legendre tables are
+\begin{equation*}
+    \Lambda_{ki}=L_k(r_i),\quad
+    \Lambda'_{ki}=L_k'(r_i),\quad
+    \Lambda''_{ki}=L_k''(r_i),\quad 0\leq k,i\leq N,
+\end{equation*}
+each of size $(N+1)\times(N+1)$. The radial homogeneous-to-Legendre maps are
+\begin{equation*}
+\begin{aligned}
+    (\Delta^\varphi)_{kj} &= \delta_{k,j}-\delta_{k,j+1}, & 0 &\leq j\leq N-1,\quad & \Delta^\varphi &\in\mathbb R^{(N+1)\times N},\\
+    (\Delta^\psi)_{kj}    &= \delta_{k,j}-\delta_{k,j+2}, & 0 &\leq j\leq N-2,\quad & \Delta^\psi    &\in\mathbb R^{(N+1)\times(N-1)},
+\end{aligned}
+\end{equation*}
+and $\Delta^\psi$ shares the skip-two nonzero pattern of $B_3$ in \S4.1. The angular trigonometric tables are
+\begin{equation*}
+\begin{aligned}
+    (S_\theta)_{\ell k} &= \sin(k\theta_\ell),\\
+    (C_\theta)_{\ell k} &= \cos(k\theta_\ell),\qquad 1\leq k\leq M,\ 0\leq\ell\leq 4M,
+\end{aligned}
+\end{equation*}
+with $S_\theta,C_\theta\in\mathbb R^{(4M+1)\times M}$; we also use the all-ones vector $\mathbf 1_\theta=(1,\ldots,1)^T\in\mathbb R^{4M+1}$ for the $k=0$ mode and the wavenumber multiplier $K=\mathrm{diag}(1,2,\ldots,M)\in\mathbb R^{M\times M}$. The polar quadrature weight diagonal is
+\begin{equation*}
+    (W_{\mathbb D})_{(i,\ell),(i,\ell)}=\frac{2\pi}{4M+1}\,r_i\,\omega_i,\qquad W_{\mathbb D}\in\mathbb R^{Q\times Q}.
+\end{equation*}
+
+Order the polar grid by $q=i(4M+1)+\ell+1$, $0\leq i\leq N$, $0\leq\ell\leq 4M$. The basis evaluation matrix decomposes as $E=[\,E_{\sin}\,|\,E_\varphi\,|\,E_{\cos}\,]\in\mathbb R^{Q\times d_{M,N}}$, with entrywise definitions
+\begin{equation*}
+\begin{aligned}
+    (E_{\sin})_{q,(k,j)} &= (\Lambda\Delta^\psi)_{i,j}\,(S_\theta)_{\ell,k},\\
+    (E_\varphi)_{q,j}    &= (\Lambda\Delta^\varphi)_{i,j},\\
+    (E_{\cos})_{q,(k,j)} &= (\Lambda\Delta^\psi)_{i,j}\,(C_\theta)_{\ell,k}.
+\end{aligned}
+\end{equation*}
+The polar derivative matrices $D_r,D_{rr},D_\theta,D_{r\theta},D_{\theta\theta}\in\mathbb R^{Q\times d_{M,N}}$ share the block form of $E$, differing only by which constituent factor is substituted:
+\begin{equation*}
+    \begin{array}{c|c|ccc}
+        \text{matrix} & \text{radial factor} & \sin\text{-block ang.} & \varphi\text{-block ang.} & \cos\text{-block ang.}\\[2pt]\hline
+        E              & \Lambda\Delta^*    & S_\theta     & \mathbf 1_\theta  & C_\theta\\
+        D_r            & \Lambda'\Delta^*   & S_\theta     & \mathbf 1_\theta  & C_\theta\\
+        D_{rr}         & \Lambda''\Delta^*  & S_\theta     & \mathbf 1_\theta  & C_\theta\\
+        D_\theta       & \Lambda\Delta^*    & KC_\theta    & \mathbf 0_\theta  & -KS_\theta\\
+        D_{r\theta}    & \Lambda'\Delta^*   & KC_\theta    & \mathbf 0_\theta  & -KS_\theta\\
+        D_{\theta\theta} & \Lambda\Delta^*  & -K^2S_\theta & \mathbf 0_\theta  & -K^2C_\theta
+    \end{array}
+\end{equation*}
+Here $\Lambda\Delta^*$ stands for $\Lambda\Delta^\psi$ in the sin / cos blocks and $\Lambda\Delta^\varphi$ in the $\varphi$ block; $\mathbf 0_\theta$ is the zero angular factor, reflecting that $\varphi_j$ is angularly independent. The Cartesian gradient matrices on the polar grid are, with $c=\cos\theta$ and $s=\sin\theta$ as grid vectors,
+\begin{equation*}
+    D_x=\operatorname{diag}(c)\,D_r-\operatorname{diag}(s/r)\,D_\theta,\qquad
+    D_y=\operatorname{diag}(s)\,D_r+\operatorname{diag}(c/r)\,D_\theta,
+\end{equation*}
+and $D_{xx},D_{yy},D_{xy}\in\mathbb R^{Q\times d_{M,N}}$ are assembled from $D_{rr},D_{r\theta},D_{\theta\theta},D_r,D_\theta$ by
+\begin{equation*}
+\begin{split}
+    u_{xx}={}&c^2u_{rr}-\frac{2cs}{r}u_{r\theta}+\frac{s^2}{r^2}u_{\theta\theta}+\frac{s^2}{r}u_r+\frac{2cs}{r^2}u_\theta,\\
+    u_{yy}={}&s^2u_{rr}+\frac{2cs}{r}u_{r\theta}+\frac{c^2}{r^2}u_{\theta\theta}+\frac{c^2}{r}u_r-\frac{2cs}{r^2}u_\theta,\\
+    u_{xy}={}&cs\,u_{rr}+\frac{c^2-s^2}{r}u_{r\theta}-\frac{cs}{r^2}u_{\theta\theta}-\frac{cs}{r}u_r-\frac{c^2-s^2}{r^2}u_\theta,
+\end{split}
+\end{equation*}
+read columnwise with the indicated diagonal scalings. The $1/r$ factors are pointwise nonsingular since $r_i\in(0,1)$. On the disk, $E,D_x,D_y$ and $D_{xx},D_{yy},D_{xy}$ play the roles of $T_0,T_x,T_y$ and $T_2,T_3,T_4$ of \S4.1.
+
+The three representations of $U_{M,N}$ are related by
+\begin{equation*}
+\begin{aligned}
+    &\mathbf U = E\hat{\mathbf U},\\
+    &\bar{\mathbf U} = E^TW_{\mathbb D}\mathbf U = G_{M,N}\hat{\mathbf U},\\
+    &G_{M,N} = E^TW_{\mathbb D}E \in\mathbb R^{d_{M,N}\times d_{M,N}}.
+\end{aligned}
+\end{equation*}
+The mass matrix $G_{M,N}$ is symmetric positive definite; its Cholesky factor is reused for the prolongation and seeding transfers of \S\ref{sec:numerics} but does not appear as a normalization of the spectral-Galerkin residual below.
+
+With the boundary lifting $U_b$ contributing grid vectors $\mathbf b,\mathbf b_x,\mathbf b_y,\mathbf b_{xx},\mathbf b_{yy},\mathbf b_{xy}$,
+\begin{equation*}
+\begin{aligned}
+    \mathbf u    &= E\hat{\mathbf U}+\mathbf b,        & \mathbf u_x   &= D_x\hat{\mathbf U}+\mathbf b_x,    & \mathbf u_y   &= D_y\hat{\mathbf U}+\mathbf b_y,\\
+    \mathbf u_{xx} &= D_{xx}\hat{\mathbf U}+\mathbf b_{xx}, & \mathbf u_{yy} &= D_{yy}\hat{\mathbf U}+\mathbf b_{yy}, & \mathbf u_{xy} &= D_{xy}\hat{\mathbf U}+\mathbf b_{xy}.
+\end{aligned}
+\end{equation*}
+In every disk computation of \S\ref{sec:numerics} the spectral unknown is zero on $\partial\mathbb D$, so all $\mathbf b_{*}$ vanish; Example~1's boundary value $u_\star=\mathrm e^{1/2}$ is absorbed into the constant shift $v_\star=u_\star-\mathrm e^{1/2}$.
+
+The right-hand side and the Monge-Amp\`ere determinant are evaluated pointwise on the grid,
+\begin{equation*}
+\begin{aligned}
+    &\mathbf g_{\mathbb D}(\hat{\mathbf U}) = \mathcal G(\mathbf x,\mathbf y,\mathbf u,\mathbf u_x,\mathbf u_y),\\
+    &\det(D^2u_h) = \mathbf u_{xx}\circ\mathbf u_{yy}-\mathbf u_{xy}^{\,2},
+\end{aligned}
+\end{equation*}
+with $\circ$ componentwise, and the strong-form grid residual of \eqref{eq6} is
+\begin{equation}\label{eq3.2.Rgrid}
+    \mathbf R_{\rm grid}(\hat{\mathbf U};t,\hat{\mathbf U}_0)=(1-t)\bigl[\mathbf u_{xx}\circ\mathbf u_{yy}-\mathbf u_{xy}^{\,2}-\mathbf g_{\mathbb D}(\hat{\mathbf U})\bigr]+t\,E(\hat{\mathbf U}-\hat{\mathbf U}_0)\in\mathbb R^Q.
+\end{equation}
+
+The Fourier-Legendre spectral-Galerkin discretization is to find $U_{M,N}(t)\in X_{M,N}^{\mathbb D}$ with
+\begin{equation}\label{eq3.2.weakmoment}
+    \bigl\langle\mathbf R_{\rm grid}(\hat{\mathbf U};t,\hat{\mathbf U}_0),\,\chi\bigr\rangle_{h,\mathbb D}=0,\qquad\forall\,\chi\in X_{M,N}^{\mathbb D},
+\end{equation}
+or, equivalently, the weak-moment nonlinear system
+\begin{equation}\label{eq3.2.3}
+    \mathcal F_{\rm SG}(\hat{\mathbf U};t,\hat{\mathbf U}_0):=E^TW_{\mathbb D}\,\mathbf R_{\rm grid}(\hat{\mathbf U};t,\hat{\mathbf U}_0)=0\in\mathbb R^{d_{M,N}}.
+\end{equation}
+No mass-matrix normalization is applied to the grid residual. At $t=1$, $\mathbf R_{\rm grid}=E(\hat{\mathbf U}-\hat{\mathbf U}_0)$ and \eqref{eq3.2.3} reduces to $\mathcal F_{\rm SG}=G_{M,N}(\hat{\mathbf U}-\hat{\mathbf U}_0)$, so positive definiteness of $G_{M,N}$ gives $\mathcal F_{\rm SG}=0\Leftrightarrow\hat{\mathbf U}=\hat{\mathbf U}_0$. This is the disk analogue of the rectangular weak-moment equation \eqref{X316}.
+
+Differentiating \eqref{eq3.2.Rgrid} and applying $E^TW_{\mathbb D}$ gives the Newton Jacobian
+\begin{equation*}
+\begin{aligned}
+    J_{\rm grid} ={}& (1-t)\bigl[\operatorname{diag}(\mathbf u_{yy})D_{xx} + \operatorname{diag}(\mathbf u_{xx})D_{yy} - 2\operatorname{diag}(\mathbf u_{xy})D_{xy}\\
+    &\qquad\quad - \operatorname{diag}(\mathbf g_u)E - \operatorname{diag}(\mathbf g_{u_x})D_x - \operatorname{diag}(\mathbf g_{u_y})D_y\bigr] + tE.
+\end{aligned}
+\end{equation*}
+\begin{equation*}
+    \mathcal D\mathcal F_{\rm SG}(\hat{\mathbf U};t,\hat{\mathbf U}_0)=E^TW_{\mathbb D}\,J_{\rm grid}(\hat{\mathbf U};t),
+\end{equation*}
+where $\mathbf g_u,\mathbf g_{u_x},\mathbf g_{u_y}$ are the componentwise partial derivatives of $\mathcal G$ at the grid states. The $\mathbf g_{u_x},\mathbf g_{u_y}$ terms are active only when $\mathcal G$ depends on $\nabla u$.
+
+\begin{remark}
+The unnormalized weak-moment form is retained throughout this paper. The mass matrix $G_{M,N}$ enters only as the Gram matrix of the discrete polar pairing, for example when a known grid function is represented in the disk basis during prolongation or ODE-root seeding in \S5. The pairing $\langle\cdot,\cdot\rangle_{h,\mathbb D}$ is exact for products of polynomial degree $\leq 2N+1$ in $r$ and trigonometric degree $\leq 2M$ in $\theta$; the nonlinear products in $\det(D^2u_h)$ and $\mathcal G$ are evaluated pointwise and are in general not exactly integrated, so \eqref{eq3.2.weakmoment} is a quadrature-based weak-residual scheme without separate dealiasing.
+\end{remark}
+
+\section{Homotopy-prolongation and ODE-root seeding}
+
+The discretizations of \S4 turn the Monge-Amp\`ere problem into a finite dimensional nonlinear system. Because the multiplicity scenario of \S2 predicts more than one convex solution in the subcritical regime, the numerical method must do more than converge from one arbitrary initial guess. We organize the branch search into four ingredients: anchored homotopy continuation in coefficient space (\S5.1), multi-level spectral prolongation (\S5.2), ODE-root seeding for radial branches (\S5.3), and post-solve acceptance and clustering diagnostics (\S5.4). The anchor supplies a basin of attraction, the homotopy supplies a stable path from the anchor to the target equation, and the weak-moment residual supplies a common finite-dimensional test of the equation.
+
+\subsection{Anchored homotopy in coefficient space}
+
+Let $\mathcal X_h$ denote either a rectangular Legendre space or a disk Fourier-Legendre space, and let $\mathcal W_h$ be the corresponding quadrature weak-moment map: in the rectangular case $\mathcal W_h=T_1$, while in the disk case $\mathcal W_h=E^TW_{\mathbb D}$. For a coefficient vector $\hat{\mathbf U}$, write $u_h$ for the reconstructed function and let $\hat{\mathbf U}_0$ be the coefficient vector of the chosen anchor. The discrete anchored homotopy has the form
+\begin{equation}\label{eq:section5-homotopy}
+    \mathcal F_h(\hat{\mathbf U};t,\hat{\mathbf U}_0)
+    =
+    \mathcal W_h\left[
+    (1-t)\left(
+    \det(D^2u_h)-\mathcal G(x,u_h,\nabla u_h)
+    \right)
+    +t(u_h-u_{0,h})
+    \right]=0,
+    \qquad 0\leq t\leq 1 .
+\end{equation}
+At $t=1$, \eqref{eq:section5-homotopy} reduces to a mass-matrix equation for $\hat{\mathbf U}-\hat{\mathbf U}_0$, hence to $\hat{\mathbf U}=\hat{\mathbf U}_0$. At $t=0$, it is the weak-moment target equation. We therefore solve a decreasing sequence
+\[
+    1=t_0>t_1>\cdots>t_s=0
+\]
+and use the solution at $t_q$ as the initial guess at $t_{q+1}$.
+
+At each fixed homotopy level, Newton's method solves
+\[
+    \mathcal D\mathcal F_h(\hat{\mathbf U}^{(m)};t_q,\hat{\mathbf U}_0)
+    \delta^{(m)}
+    =
+    -\mathcal F_h(\hat{\mathbf U}^{(m)};t_q,\hat{\mathbf U}_0),
+    \qquad
+    \hat{\mathbf U}^{(m+1)}
+    =
+    \hat{\mathbf U}^{(m)}+\alpha_m\delta^{(m)},
+\]
+where $\alpha_m\in(0,1]$ is chosen by a residual-decreasing line search. If Newton fails at a proposed homotopy step, the step in $t$ is reduced and the same continuation is retried. This step-halving rule is used only to improve robustness; the accepted state is still checked by the final weak-moment residual.
+
+\begin{algorithm}
+    \caption{Anchored homotopy continuation at one spectral level.}
+    \label{alg:anchored-homotopy}
+    \begin{algorithmic}
+        \REQUIRE Anchor coefficients $\hat{\mathbf U}_0$, homotopy schedule $1=t_0>\cdots>t_s=0$, tolerance $\tau$.
+        \STATE Set $\hat{\mathbf U}=\hat{\mathbf U}_0$.
+        \FOR{$q=1$ to $s$}
+            \STATE Solve $\mathcal F_h(\hat{\mathbf U};t_q,\hat{\mathbf U}_0)=0$ by Newton's method with line search.
+            \IF{$\|\mathcal F_h(\hat{\mathbf U};t_q,\hat{\mathbf U}_0)\|_{\infty}<\tau$}
+                \STATE Accept the current homotopy level.
+            \ELSE
+                \STATE Reduce the previous homotopy step and retry the level.
+            \ENDIF
+        \ENDFOR
+        \ENSURE Accepted coefficient vector at $t=0$, together with the residual history.
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Spectral-level prolongation}
+
+For difficult parameter values, we use a sequence of spectral spaces
+\[
+    \mathcal X_{h_1}\subseteq \mathcal X_{h_2}\subseteq \cdots \subseteq \mathcal X_{h_L},
+\]
+where $h_i=N_i$ in the rectangular case and $h_i=(M_i,N_i)$ in the disk case. The lower levels provide a stable route into the desired basin of attraction, while the higher levels improve the accuracy of the accepted branch.
+
+When a solution has been accepted on level $h_i$, it is transferred to level $h_{i+1}$ by modal injection when this is available, or by representing the old grid values in the target basis through the target mass matrix. In the disk case this transfer is the linear system
+\begin{equation}\label{eq:section5-prolongation}
+    G_{h_{i+1}}\hat{\mathbf U}_{h_{i+1}}^{(0)}
+    =
+    E_{h_{i+1}}^{T}W_{h_{i+1}}
+    \mathbf u_{h_i}^{\,h_{i+1}},
+\end{equation}
+where $\mathbf u_{h_i}^{\,h_{i+1}}$ is the old spectral solution evaluated on the new polar quadrature grid, $E_{h_{i+1}}$ is the new basis evaluation matrix, $W_{h_{i+1}}$ is the new quadrature-weight matrix, and $G_{h_{i+1}}=E_{h_{i+1}}^TW_{h_{i+1}}E_{h_{i+1}}$ is the new mass matrix. The same transfer is applied to the anchor when a full continuation run is restarted on the next level.
+
+\begin{algorithm}
+    \caption{Homotopy-prolongation over spectral levels.}
+    \label{alg:homotopy-prolongation}
+    \begin{algorithmic}
+        \REQUIRE Spectral levels $\mathcal X_{h_1},\ldots,\mathcal X_{h_L}$, initial anchor $\hat{\mathbf U}_{0,h_1}$.
+        \FOR{$i=1$ to $L$}
+            \STATE Apply Algorithm \ref{alg:anchored-homotopy} on level $h_i$.
+            \IF{$i<L$}
+                \STATE Transfer the accepted solution and anchor to $\mathcal X_{h_{i+1}}$ by modal injection or by \eqref{eq:section5-prolongation}.
+            \ENDIF
+        \ENDFOR
+        \ENSURE Final-level accepted states and diagnostic data.
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{ODE-root seeding for radial branches}
+
+For radial disk examples, the branch search can be guided by the corresponding radial ordinary differential equation. If $u=u(r)$, then
+\[
+    \det(D^2u)=u''(r)\frac{u'(r)}{r}.
+\]
+For zero-boundary convex solutions, $u(1)=0$, $u'(0)=0$, and the center depth
+\[
+    a=-u(0)>0
+\]
+is a natural shooting parameter. To avoid the apparent singularity at the origin, set
+\[
+    q(r)=u'(r)^2 .
+\]
+Then, for a radial right-hand side $\mathcal G(r,u,|\nabla u|)$, the radial equation can be written as
+\begin{equation}\label{eq:section5-radial-ode}
+    u'(r)=+\sqrt{q(r)},\qquad
+    q'(r)=2r\,\mathcal G(r,u(r),\sqrt{q(r)}),
+    \qquad
+    u(0)=-a,\quad q(0)=0 .
+\end{equation}
+We take the positive square root because a convex zero-boundary solution with $u(0)=-a<0$ and $u'(0)=0$ satisfies $u'(r)>0$ for $r\in(0,1]$.
+For each fixed parameter value, we integrate \eqref{eq:section5-radial-ode} from $r=0$ to $r=1$ and define the shooting residual
+\[
+    S(a;\lambda)=u(1;a,\lambda).
+\]
+Roots of $S(a;\lambda)=0$ give radial zero-boundary candidates. When two admissible roots are detected, they usually provide shallow and deep branch seeds.
+
+The radial profile is then represented in the disk spectral coefficient space by solving the disk mass-matrix system
+\begin{equation}\label{eq:section5-ode-representation}
+    G_{M,N}\hat{\mathbf U}_{\rm ode}
+    =
+    E^TW_{\mathbb D}\mathbf u_{\rm ode}.
+\end{equation}
+This coefficient vector can be used either as an anchor for the homotopy or as a Newton initial value at a target parameter. The role of ODE-root seeding is not to replace the two-dimensional spectral solve; it supplies branch-aware starting profiles that are subsequently refined by the full weak-moment residual.
+
+\subsection{Acceptance, convexity, and branch identification}
+
+A computed state is accepted only after it passes a weak-moment residual test at the target homotopy level. In the experiments below, the primary acceptance condition is
+\[
+    \|\mathcal F_h(\hat{\mathbf U};0,\hat{\mathbf U}_0)\|_{\infty}
+    \leq 10^{-8}.
+\]
+We also report an independent grid residual
+\[
+    R_{\rm grid}
+    =
+    \left\|
+    \det(D^2u_h)-\mathcal G(x,u_h,\nabla u_h)
+    \right\|_{\infty,\rm grid},
+\]
+which is not used as the primary stopping criterion but helps assess whether the weak-moment residual is consistent with the pointwise equation on the sampled grid.
+
+Convexity is checked by sampling the eigenvalues of the reconstructed Hessian on the quadrature grid. A solution is classified as convex when
+\[
+    \min_{(x_i,y_i)}
+    \lambda_{\min}\bigl(D^2u_h(x_i,y_i)\bigr)
+    \geq -10^{-8}.
+\]
+This is a discrete diagnostic at the quadrature nodes; we do not separately verify pointwise convexity on a denser test grid. For radial branches, we additionally compare the center depth $a=-u(0)$ with the ODE shooting roots. This provides a useful link between the one-dimensional branch diagnostic and the two-dimensional spectral computation.
+
+Finally, accepted solutions are grouped into numerical branches. Two accepted states are treated as the same branch representative when their coefficient distance, grid $L^\infty$ distance, or discrete $L^2$ distance is below the prescribed clustering tolerance. On a common spectral level, the discrete $L^2$ distance can be computed from the mass matrix as
+\[
+    d_{L^2}(\hat{\mathbf U}_1,\hat{\mathbf U}_2)
+    =
+    \left[
+    (\hat{\mathbf U}_1-\hat{\mathbf U}_2)^T
+    G_h
+    (\hat{\mathbf U}_1-\hat{\mathbf U}_2)
+    \right]^{1/2}.
+\]
+These diagnostics are used to distinguish shallow and deep branches when they are separated and to identify one-cluster terminal states when the computed representatives become numerically indistinguishable.
+
+\begin{remark}
+The procedure above is a numerical verification framework. It provides evidence that the computed branches follow the multiplicity scenario predicted by the 1992 theory, but it is not a substitute for the analytic existence and nonexistence proof.
+\end{remark}
+
+
+%\newpage
+%%-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------%%
+
+\section{Numerical experiments}\label{sec:numerics}
+
+The numerical experiments are organized around the multiplicity scenario reviewed in \S2. Wang's 1992 theorem predicts a critical-parameter structure for Monge--Amp\`ere type equations: at least two convex solutions in the subcritical regime, at least one at the critical value, and loss of convex solutions beyond the critical threshold. The purpose of this section is not to reprove that theorem, but to test whether the proposed spectral-Galerkin and branch-search procedure can recover the same qualitative structure on computable disk examples. The nonlinear determinant and its Jacobian are assembled in the native coefficient formulation induced by the disk basis and the polar quadrature grid, and unless otherwise stated the homotopy parameter is continued from $t=1$ to $t=0$.
+
+\paragraph{Terminology.}
+We use the following conventions throughout this section. A \emph{convex state} is a single accepted spectral solution passing the residual and convexity criteria of \S5.4. A \emph{convex cluster} (equivalently, \emph{numerical branch}) is an equivalence class of convex states under the coefficient-/$L^2$-/grid clustering tolerance of \S5.4. An \emph{ODE-root matched branch} is a numerical branch whose center depth $a=-u(0)$ matches a root of the radial shooting residual $S(\cdot;\lambda)$ within the shooting tolerance. By the \emph{observed fold window} we mean the interval in $\lambda$ between the last parameter with two ODE-root matched branches and the first parameter with no admissible ODE root. The \emph{critical parameter} $\lambda_\ast$ denotes the analytic threshold paraphrased in \S2; we localize it numerically by the observed fold window but do not identify the endpoints of that window with $\lambda_\ast$ itself.
+
+\paragraph{Scope of the numerical evidence.}
+The following limitations should be kept in mind when reading the experiments below.
+\begin{itemize}
+    \item The branch search and the shooting diagnostic are radial; non-radial convex branches are not searched for in this paper.
+    \item The examples have the form $\det(D^2u)=\lambda f(u,\nabla u)$ on the disk; we do not verify the analytic hypotheses of \S2 example-by-example, but use the predicted critical-parameter picture as a structural template.
+    \item The branch counts report numerical branches found by the present pipeline; the experiments do not prove that no other convex solutions exist.
+    \item The reported fold brackets reflect the resolution of the current $(N,M)$ ladder and the radial shooting tolerance; digits within the bracket should not be read as digits of $\lambda_\ast$ itself.
+\end{itemize}
+
+\subsection{Branch-search workflow on the examples}
+
+For radial right-hand sides, the multiplicity prediction is probed through the one-dimensional shooting equation \eqref{eq:section5-radial-ode} introduced in \S5.3 before the full spectral solve is applied. We label the two admissible shooting roots as root~01 (shallow) and root~02 (deep), represent the corresponding radial profiles in the native disk spectral coefficient space, and use them as initial values together with a small set of standard radial trial functions and Poisson-type anchors. Accepted representative solutions are transferred to the next spectral level by modal injection or by the mass-matrix transfer of \S5.2.
+
+The tables below report, for each parameter value, the number of ODE-root matched convex branches together with the representative extrema $u_{\max}^{N}$ and $u_{\min}^{N}$. For zero-boundary convex branches, $u_{\max}^{N}$ is close to the boundary value while $u_{\min}^{N}$ separates the shallow and deep branches, so the center depth $a=-u(0)$ is used as the main branch coordinate in the critical-window plots. These counts are based on ODE-root matching, weak-moment spectral residuals, grid residual checks, convexity diagnostics, and clustering, and should be read as numerical branch-identification evidence for the multiplicity scenario of \S2 rather than as a proof of multiplicity.
+
+\subsection{Overview of the examples}
+
+Table \ref{tab:five-example-overview} lists the experiments in the order in which they support the verification argument. Example 1 checks that the disk discretization and homotopy-prolongation implementation reproduce a known convex solution. Examples 2--5 then test the subcritical side of the 1992 picture by recovering two ODE-root matched convex branches for several Wang-type right-hand sides. Example 6 focuses on the critical-window behavior for a gradient-dependent prescribed-curvature equation, reported on a unified $N/M$ ladder used for every parameter value in the fold search. For Examples 2--5, the subcritical tables use the isolated weak-moment SG residual at $N=M=16$ with the two ODE-root profiles as initial values; the terminal candidates use the same SG residual on the $N=[6,10,14,18,20]$, $M=[6,8,8,10,12]$ ladder.
+
+\begin{table}[!htbp]
+\centering
+\fontsize{7}{9}\selectfont
+\caption{Overview of the numerical examples.}
+\label{tab:five-example-overview}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cp{13pc}p{8pc}p{9pc}p{8pc}p{8pc}}
+\toprule
+No. & equation & parameter range & initial-value strategy & convex solutions obtained & purpose\\
+\midrule
+1 & $\det(D^2u)=(1+x^2+y^2)\exp(x^2+y^2)$ & $N=M=6:2:36$ & shifted exact radial profile with homotopy prolongation & one branch at all levels & solver calibration\\
+2 & $\det(D^2u)=\lambda(1+u^4)$ & $\lambda=0.3,\ldots,1.4$ & radial initial-value gallery and ODE-root profiles & two branches for each $\lambda$ & two-branch check\\
+3 & $\det(D^2u)=\lambda^2(1+(-u)^2)^2$ & $\lambda=0.3,\ldots,1.2$ & two ODE roots for each $\lambda$ & two branches for each $\lambda$ & Wang-type even source\\
+4 & $\det(D^2u)=\lambda^2(1+(-u)^3)^2$ & $\lambda=0.3,\ldots,1.2$ & two ODE roots for each $\lambda$ & two branches for each $\lambda$ & stronger state dependence\\
+5 & $\det(D^2u)=\lambda\exp(-u)$ & $\lambda=0.3,\ldots,1.4$ & two ODE roots for each $\lambda$ & two branches for each $\lambda$ & non-polynomial Wang-type source\\
+6 & $\det(D^2u)=\lambda^2\exp(-2u)(1+\|\nabla u\|^2)^2$ & $\lambda\approx0.5625$--$0.5727597$ & unified $N/M$ ladder and ODE-root profiles & two branches until the fold window & critical-parameter localization\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The evidence ladder is deliberately separated into calibration, subcritical branch recovery, and critical-window localization. Consistency with the 1992 theory requires more than small residuals for a single branch: the computation must also distinguish shallow and deep convex states and show how that distinction changes as $\lambda$ approaches the terminal regime.
+
+\subsection{Example 1. No-lambda manufactured exact solution}
+
+We first consider a manufactured problem with a known exact solution and without a $\lambda$ parameter:
+\[
+        u_\star(x,y)=\exp\!\left(\frac{x^2+y^2}{2}\right),\qquad
+        f_\star(x,y)=(1+x^2+y^2)\exp(x^2+y^2).
+\]
+Then $\det(D^2u_\star)=f_\star$. Since $u_\star=\mathrm{e}^{1/2}$ on $\partial B(0,1)$, the zero-boundary disk basis is applied to the shifted unknown
+\[
+        v_\star=u_\star-\mathrm{e}^{1/2}.
+\]
+All errors are computed after reconstructing $u_N=v_N+\mathrm{e}^{1/2}$. Starting from $N=M=6$, the computed branch is prolonged to $N=M=36$. The exact branch remains convex throughout this refinement, and the errors are reported in Table \ref{tab:example1-errors}. This example is not a multiplicity test. Its role is to establish that the disk basis, weak-moment representation, reconstruction, and homotopy solve are accurate before the branch-count evidence is considered.
+
+\newpage
+\noindent\begin{minipage}{\textwidth}
+\centering
+\begingroup
+\fontsize{7}{9}\selectfont
+\makeatletter
+\refstepcounter{table}\label{tab:example1-errors}
+\@makecaption{\tablename~\thetable}{Errors for the manufactured exact solution.}
+\makeatother
+\begin{tabular}{cccc}
+\toprule
+$N=M$ & $\|u_N-u_\star\|_\infty$ & $\|u_N-u_\star\|_{L^2}$ \\
+\midrule
+6 & 2.34E-06 & 3.18E-06 \\
+10 & 1.21E-10 & 1.66E-10 \\
+14 & 1.02E-13 & 7.37E-14\\
+18 & 2.09E-14 & 1.53E-14 \\
+22 & 6.22E-15 & 4.48E-15\\
+26 & 2.22E-15 & 1.54E-15 \\
+30 & 1.11E-15 & 6.24E-16 \\
+34 & 6.66E-16 & 3.75E-16 \\
+36 & 6.66E-16 & 3.08E-16 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\par\vspace{1.0em}
+\includegraphics[width=.92\textwidth]{../output/figures/lx_revise_current_framework_20260512_185709/exact_exp_half_solution_error_N18_current_framework.pdf}
+\par\smallskip
+\begingroup
+\makeatletter
+\refstepcounter{figure}\label{fig:example1-solution-error-n18}
+\@makecaption{\figurename~\thefigure}{Left: numerical solution with $N=M=18$; right: pointwise error.}
+\makeatother
+\endgroup
+\end{minipage}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.48\textwidth]{../output/figures/lx_revise_current_framework_20260512_185709/exact_exp_half_error_convergence_current_framework.pdf}
+\caption{Convergence history for Example 1.}
+\label{fig:example1-error-convergence}
+\end{figure}
+
+Table \ref{tab:example1-errors} shows rapid decay of both error measures, with the errors reaching machine precision at the higher spectral levels. Figure \ref{fig:example1-solution-error-n18} gives the computed solution and its pointwise error on the disk, and Figure \ref{fig:example1-error-convergence} gives the same conclusion in convergence form. The result provides a calibration point for the rest of the section: when the target branch is known, the same weak-moment disk machinery resolves it to high accuracy.
+
+\subsection{Example 2. Polynomial state-dependent right-hand side}
+
+This example is
+\[
+        \det(D^2u)=\lambda(1+u^4),\qquad u|_{\partial B(0,1)}=0,
+\]
+the first branch-search test in the Wang-type family. Table \ref{tab:example2-results} reports the SG results obtained from the two ODE-root initial profiles at $N=M=16$.
+
+\begin{table}[!htbp]
+\centering
+\fontsize{7}{9}\selectfont
+\caption{SG branch counts and extrema for Example 2 at $N=M=16$. Each tested $\lambda$ yields two ODE-root matched convex branches; the columns separate the shallow and deep representatives.}
+\label{tab:example2-results}
+\begin{tabular}{ccrrrr}
+\toprule
+\multirow{2}{*}{$\lambda$} & \multirow{2}{*}{\# branches} & \multicolumn{2}{c}{$u_{\max}^{N}$} & \multicolumn{2}{c}{$u_{\min}^{N}$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & shallow & deep & shallow & deep\\
+\midrule
+0.300 & 2 & $-2.576{\times}10^{-3}$ & $-3.901{\times}10^{-2}$ & $-0.2742$ & $-6.376$\\
+0.500 & 2 & $-3.330{\times}10^{-3}$ & $-3.022{\times}10^{-2}$ & $-0.3548$ & $-4.927$\\
+0.700 & 2 & $-3.946{\times}10^{-3}$ & $-2.554{\times}10^{-2}$ & $-0.4213$ & $-4.149$\\
+0.850 & 2 & $-4.355{\times}10^{-3}$ & $-2.317{\times}10^{-2}$ & $-0.4659$ & $-3.752$\\
+1.000 & 2 & $-4.732{\times}10^{-3}$ & $-2.136{\times}10^{-2}$ & $-0.5074$ & $-3.445$\\
+1.200 & 2 & $-5.200{\times}10^{-3}$ & $-1.949{\times}10^{-2}$ & $-0.5597$ & $-3.123$\\
+1.400 & 2 & $-5.638{\times}10^{-3}$ & $-1.803{\times}10^{-2}$ & $-0.6097$ & $-2.867$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table \ref{tab:example2-results} reports two ODE-root matched convex branches at each tested $\lambda$, consistent with the subcritical side of the multiplicity scenario of \S2. The values of $u_{\max}^{N}$ stay close to the zero boundary value, while $u_{\min}^{N}$ separates a shallow branch from a much deeper branch.
+
+A refinement of the radial ODE-root search was then used to follow these two branches toward the end of the two-root regime. The last parameter with two detected ODE roots is $\lambda=3.19712729752064$, while $\lambda=3.19712730124593$ gives a single-root candidate, so the observed window has width $3.73\times10^{-9}$. At this candidate, the final $N=20$, $M=12$ SG computation gives one ODE-root matched convex representative with $a=-u(0)=1.35608100812534$, $R_{\rm SG}=1.25\times10^{-15}$, $R_{\rm grid}=2.27\times10^{-9}$, and $\mu_{\min}=1.3516$. This transition is the numerical analogue of approaching the critical state in the scenario of \S2. In the local view of Figure \ref{fig:example2-branch-coalescence}, the single-root candidate lies very close to the deep branch, so the magnified plot should be read as a one-sided approach toward the observed terminal state rather than as a nearly symmetric merging of two curves.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\textwidth]{figures/example2_u4_branch_coalescence.pdf}
+\caption{Branch coalescence for Example 2 near the end of the two-root window, redrawn from the SG refresh data and the same branch-plot template. Left: shallow- and deep-branch center depths $a(\lambda)$ over the tracked parameter range. Right: magnified view near $\lambda\approx3.19712730$, where the deep branch is nearly flat on the displayed scale and the shallow branch approaches the SG one-cluster candidate from below.}
+\label{fig:example2-branch-coalescence}
+\end{figure}
+
+
+
+\subsection{Example 3. Quadratic negative-u right-hand side}
+
+This example is
+\[
+        \det(D^2u)=\lambda^2(1+(-u)^2)^2,\qquad u|_{\partial B(0,1)}=0.
+\]
+This even state-dependent source is the closest disk analogue of the Wang-type examples used in the shooting diagnostics. Table \ref{tab:example3-results} summarizes the distinct convex SG branches by parameter value.
+
+\begin{table}[!htbp]
+\centering
+\fontsize{7}{9}\selectfont
+\caption{SG branch counts and extrema for Example 3 at $N=M=16$.}
+\label{tab:example3-results}
+\begin{tabular}{ccrrrr}
+\toprule
+\multirow{2}{*}{$\lambda$} & \multirow{2}{*}{\# branches} & \multicolumn{2}{c}{$u_{\max}^{N}$} & \multicolumn{2}{c}{$u_{\min}^{N}$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & shallow & deep & shallow & deep\\
+\midrule
+0.300 & 2 & $-1.421{\times}10^{-3}$ & $-7.052{\times}10^{-2}$ & $-0.1521$ & $-11.51$\\
+0.500 & 2 & $-2.404{\times}10^{-3}$ & $-4.153{\times}10^{-2}$ & $-0.2603$ & $-6.738$\\
+0.700 & 2 & $-3.450{\times}10^{-3}$ & $-2.878{\times}10^{-2}$ & $-0.3807$ & $-4.622$\\
+0.850 & 2 & $-4.309{\times}10^{-3}$ & $-2.293{\times}10^{-2}$ & $-0.4853$ & $-3.636$\\
+1.000 & 2 & $-5.286{\times}10^{-3}$ & $-1.859{\times}10^{-2}$ & $-0.6123$ & $-2.893$\\
+1.200 & 2 & $-7.046{\times}10^{-3}$ & $-1.384{\times}10^{-2}$ & $-0.8664$ & $-2.056$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table reports two ODE-root matched convex branches at each tested parameter value, consistent with the subcritical side of the multiplicity scenario. The deep branch is much more negative than the shallow branch at small $\lambda$, and the separation remains visible up to $\lambda=1.2$.
+
+The refined radial search gives $\lambda=1.31155563576613$ as the last two-root value and $\lambda=1.31155563578941$ as the single-root candidate, an observed window of width $2.33\times10^{-11}$. At the candidate, the final $N=20$, $M=12$ SG computation gives one ODE-root matched convex representative with $a=1.35368963772891$, $R_{\rm SG}=9.52\times10^{-11}$, $R_{\rm grid}=7.43\times10^{-11}$, and $\mu_{\min}=0.8047$. Figure \ref{fig:example3-branch-coalescence} shows the same one-sided approach toward a terminal state close to the deep branch.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\textwidth]{figures/example3_q2_branch_coalescence.pdf}
+\caption{Branch coalescence for Example 3 near the end of the two-root window, using the same plotting template with SG-refreshed branch data.}
+\label{fig:example3-branch-coalescence}
+\end{figure}
+
+\subsection{Example 4. Cubic negative-u right-hand side}
+
+This example is
+\[
+        \det(D^2u)=\lambda^2(1+(-u)^3)^2,\qquad u|_{\partial B(0,1)}=0.
+\]
+Unlike Example 3, the right-hand side is not even in $u$, so this case checks that the observed two-branch structure is not an artifact of an even state dependence. Table \ref{tab:example4-results} summarizes the distinct convex SG solutions by parameter value.
+
+\begin{table}[!htbp]
+\centering
+\fontsize{7}{9}\selectfont
+\caption{SG branch counts and extrema for Example 4 at $N=M=16$.}
+\label{tab:example4-results}
+\begin{tabular}{ccrrrr}
+\toprule
+\multirow{2}{*}{$\lambda$} & \multirow{2}{*}{\# branches} & \multicolumn{2}{c}{$u_{\max}^{N}$} & \multicolumn{2}{c}{$u_{\min}^{N}$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & shallow & deep & shallow & deep\\
+\midrule
+0.300 & 2 & $-1.412{\times}10^{-3}$ & $-2.146{\times}10^{-2}$ & $-0.1503$ & $-3.698$\\
+0.500 & 2 & $-2.360{\times}10^{-3}$ & $-1.642{\times}10^{-2}$ & $-0.2521$ & $-2.793$\\
+0.700 & 2 & $-3.329{\times}10^{-3}$ & $-1.367{\times}10^{-2}$ & $-0.3583$ & $-2.277$\\
+0.850 & 2 & $-4.083{\times}10^{-3}$ & $-1.224{\times}10^{-2}$ & $-0.4442$ & $-1.992$\\
+1.000 & 2 & $-4.886{\times}10^{-3}$ & $-1.109{\times}10^{-2}$ & $-0.5405$ & $-1.747$\\
+1.200 & 2 & $-6.133{\times}10^{-3}$ & $-9.732{\times}10^{-3}$ & $-0.7074$ & $-1.431$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The table again reports two ODE-root matched convex branches at each tested parameter value, consistent with the subcritical side of the multiplicity scenario. Compared with Example 3, the deep branch is less extreme for the same parameter values, but the two ODE roots remain clearly separated.
+
+The refined radial search gives $\lambda=1.34278350579552$ as the last two-root value and $\lambda=1.34278350581881$ as the single-root candidate, an observed window of width $2.33\times10^{-11}$. At the candidate, the final $N=20$, $M=12$ SG computation gives one ODE-root matched convex representative with $a=1.04967133000470$, $R_{\rm SG}=1.01\times10^{-15}$, $R_{\rm grid}=1.76\times10^{-10}$, and $\mu_{\min}=1.0095$. As in Examples 2 and 3, the right panel of Figure \ref{fig:example4-branch-coalescence} shows the terminal state lying near the deep branch, with the shallow branch moving toward it. The observed terminal transition therefore persists after removing the even-in-$u$ symmetry of Example 3.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\textwidth]{figures/example4_q3_branch_coalescence.pdf}
+\caption{Branch coalescence for Example 4 near the end of the two-root window, redrawn from the SG refresh data and the same branch-plot template.}
+\label{fig:example4-branch-coalescence}
+\end{figure}
+
+\subsection{Example 5. Exponential state-dependent right-hand side}
+
+The fifth example is the state-dependent equation
+\[
+        \det(D^2u)=\lambda\exp(-u),\qquad u|_{\partial B(0,1)}=0,
+\]
+which checks that the observed pattern is not limited to polynomial dependence on the unknown. For the seven tested $\lambda$ values, the SG solver finds two ODE-root matched convex branches. Table \ref{tab:example5-results} reports the number of convex solutions for each $\lambda$ and their extrema.
+
+\begin{table}[!htbp]
+\centering
+\fontsize{7}{9}\selectfont
+\caption{SG branch counts and extrema for Example 5 at $N=M=16$.}
+\label{tab:example5-results}
+\begin{tabular}{ccrrrr}
+\toprule
+\multirow{2}{*}{$\lambda$} & \multirow{2}{*}{\# branches} & \multicolumn{2}{c}{$u_{\max}^{N}$} & \multicolumn{2}{c}{$u_{\min}^{N}$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & shallow & deep & shallow & deep\\
+\midrule
+0.300 & 2 & $-2.784{\times}10^{-3}$ & $-4.927{\times}10^{-2}$ & $-0.3073$ & $-8.703$\\
+0.500 & 2 & $-3.694{\times}10^{-3}$ & $-4.524{\times}10^{-2}$ & $-0.4128$ & $-7.853$\\
+0.700 & 2 & $-4.478{\times}10^{-3}$ & $-4.244{\times}10^{-2}$ & $-0.5058$ & $-7.263$\\
+0.850 & 2 & $-5.020{\times}10^{-3}$ & $-4.075{\times}10^{-2}$ & $-0.5713$ & $-6.908$\\
+1.000 & 2 & $-5.537{\times}10^{-3}$ & $-3.929{\times}10^{-2}$ & $-0.6346$ & $-6.601$\\
+1.200 & 2 & $-6.200{\times}10^{-3}$ & $-3.757{\times}10^{-2}$ & $-0.7171$ & $-6.243$\\
+1.400 & 2 & $-6.844{\times}10^{-3}$ & $-3.605{\times}10^{-2}$ & $-0.7988$ & $-5.927$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table \ref{tab:example5-results} reports that the non-polynomial dependence on $u$ does not destroy the two-branch structure in the tested subcritical range. The two minima remain far apart, so the branch separation is visible directly from the tabulated extrema.
+
+The same refinement was applied near the terminal two-root window. The last two-root parameter is $\lambda=3.76126565411687$, and the single-root candidate is $\lambda=3.76126565784216$, with width $3.73\times10^{-9}$. At the candidate, the final $N=20$, $M=12$ SG computation gives one ODE-root matched convex representative with $a=2.62631755800139$, $R_{\rm SG}=9.96\times10^{-15}$, $R_{\rm grid}=1.66\times10^{-10}$, and $\mu_{\min}=0.9408$. The local branch diagram again shows a terminal transition in which the single-root candidate is nearly aligned with the deep branch. The almost horizontal appearance of the orange curve in the zoomed panel is a consequence of the displayed data scale, not of an imposed plotting constraint.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\textwidth]{figures/example5_exp_neg_u_branch_coalescence.pdf}
+\caption{Branch coalescence for Example 5 near the end of the two-root window, redrawn from the SG refresh data and the same branch-plot template.}
+\label{fig:example5-branch-coalescence}
+\end{figure}
+
+Figure \ref{fig:example5-resolution} shows the two branches found by the algorithm at $\lambda=1$. The left panel compares the radial profiles, while the middle and right panels show the two disk solutions on a common color scale. The two accepted convex branches are not merely small coefficient perturbations of one another.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\textwidth]{figures/example5_exp_neg_u_lambda1_two_convex_solution_shapes_sg.pdf}
+\caption{Two convex SG branches for Example 5 at $\lambda=1$, $N=M=16$. Left: radial profiles $u(r)$ of the shallow and deep branches. Middle and right: the two corresponding disk solutions on a common color scale.}
+\label{fig:example5-resolution}
+\end{figure}
+
+The same two-to-one branch pattern thus appears across both polynomial (Examples 2--4) and non-polynomial (Example 5) state-dependent Monge--Amp\`ere problems: both the shallow and the deep branch are found by the same weak-moment spectral homotopy Newton solve, and both persist until the observed terminal window.
+
+\subsection{Example 6. Gradient-dependent prescribed-curvature equation}
+
+The final example is the gradient-dependent equation
+\[
+        \det(D^2u)=\lambda^2\exp(-2u)(1+|\nabla u|^2)^2,\qquad u|_{\partial B(0,1)}=0,
+\]
+which is the two-dimensional prescribed Gauss-curvature equation $\det(D^2u)=K(u)(1+|\nabla u|^2)^{(n+2)/2}$ with $n=2$ and curvature data $K(u)=\lambda^2\exp(-2u)$. The right-hand side depends on both $u$ and $\nabla u$, so the radial reduction no longer renders the gradient inert; this is the most demanding test in the present sequence. The unified spectral ladder used for every parameter value in the critical search is
+\[
+        N=[6,10,14,18,20],\qquad M=[6,8,8,10,12],
+\]
+with final level $N=20$, $M=12$. Cross-checks at $N\in\{24,48\}$ on a subset of parameter values gave the same fold bracket to the precision reported below; we report the unified $N=20,M=12$ runs because they form the ladder used uniformly across all Example~6 parameter values.
+
+Table \ref{tab:example6-results} gives the accepted convex representatives near the fold. At $\lambda=0.5625$, $0.56875$, $0.571875$, and $0.5726806640625$, the final level contains two convex clusters, consistent with the subcritical side of the multiplicity scenario of \S2. The two branches are still separated at $\lambda=0.572705078125$ and $\lambda=0.572756958007812$, although their center depths are already very close. At $\lambda=0.572759628295898$, the SG run gives four accepted convex cases but one convex cluster; this value is therefore treated as the current one-cluster candidate in the fold window. For this cluster, the largest reported weak-moment residual is $4.38\times 10^{-11}$, the largest grid residual is $4.67\times 10^{-8}$, and the minimum Hessian eigenvalue is $1.0794$. The ODE shooting diagnostic has no admissible root at $\lambda=0.572759723663330$, which is consistent with $\lambda$ having moved beyond the observed two-root regime. Within the present $(N,M)=(20,12)$ ladder and the radial shooting tolerance used here, the observed fold window for this equation is therefore
+\[
+        0.5727596 < \lambda_\ast^{\rm obs} < 0.5727598,
+\]
+where $\lambda_\ast^{\rm obs}$ denotes the numerical bracket and not the analytic critical parameter $\lambda_\ast$ of \S2. Digits inside this bracket are not claimed as digits of $\lambda_\ast$.
+
+\begin{table}[htbp]
+\centering
+\fontsize{7}{9}\selectfont
+\caption{Critical-parameter search for Example 6 at $N=20$, $M=12$.}
+\label{tab:example6-results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cccccccc}
+\toprule
+$\lambda$ & final $(N,M)$ & accepted convex cases & convex clusters & center depths $a=-u_{\min}$ & $R_{\mathrm{SG}}$ & $R_{\mathrm{grid}}$ & $\mu_{\min}$\\
+\midrule
+0.562500000000000 & $(20,12)$ & 23 & 2 & 0.52948,\;0.75150 & $6.43{\times}10^{-11}$ & $3.04{\times}10^{-8}$ & 0.9552\\
+0.568750000000000 & $(20,12)$ & 23 & 2 & 0.56711,\;0.70529 & $5.64{\times}10^{-11}$ & $3.57{\times}10^{-8}$ & 1.0028\\
+0.571875000000000 & $(20,12)$ & 23 & 2 & 0.60169,\;0.66646 & $9.37{\times}10^{-11}$ & $4.94{\times}10^{-8}$ & 1.0438\\
+0.572680664062500 & $(20,12)$ & 22 & 2 & 0.62386,\;0.64320 & $4.60{\times}10^{-11}$ & $4.81{\times}10^{-8}$ & 1.0687\\
+0.572705078125000 & $(20,12)$ & 17 & 2 & 0.62547,\;0.64155 & $4.57{\times}10^{-11}$ & $4.78{\times}10^{-8}$ & 1.0705\\
+0.572756958007812 & $(20,12)$ & 18 & 2 & 0.63168,\;0.63527 & $4.39{\times}10^{-11}$ & $4.69{\times}10^{-8}$ & 1.0772\\
+0.572759628295898 & $(20,12)$ & 4 & 1 & 0.63372 & $4.38{\times}10^{-11}$ & $4.67{\times}10^{-8}$ & 1.0794\\
+0.572759723663330 & -- & -- & 0 & no ODE root & -- & -- & --\\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.98\textwidth]{figures/example6_gradient_critical_branch_unified_N6_20.pdf}
+\caption{Branch diagram for Example 6 near the fold on the unified $N/M$ ladder, redrawn from the SG refresh summary and the same branch-plot template. Left: shallow- and deep-branch center depths $a(\lambda)=-u_{\min}$ across the sampled parameter values. Right: magnified view of the last few data points, where the two clusters merge into the one-cluster candidate at $\lambda=0.572759628295898$; the vertical dashed line marks the first $\lambda$ at which the radial shooting diagnostic finds no admissible root.}
+\label{fig:example6-critical-branch}
+\end{figure}
+\FloatBarrier
+Figure \ref{fig:example6-critical-branch} summarizes the same data in terms of the center depth $a=-u_{\min}$. The shallow branch increases in depth while the deep branch decreases in depth as $\lambda$ approaches the fold window. The local geometry is visibly different from that of Examples 2--5: in those examples, the local terminal state lies almost on the deep branch, so the upper branch changes only slightly in the final magnification. In the present gradient-dependent case, both branches move toward an intermediate depth: at $\lambda=0.572756958007812$, the two center depths are approximately $0.63168$ and $0.63527$, while the one-cluster candidate has $a\approx0.633717$. This gives a more balanced observed transition. The two branches are not produced by a sign flip; they are obtained from the two radial ODE-root families and then refined by the same weak-moment spectral homotopy Newton solve.
+
+
+\subsection{Summary of the numerical conclusions}
+
+The numerical evidence is consistent with the 1992 multiplicity scenario in three stages. First, Example 1 provides a direct accuracy check: the spectral-Galerkin homotopy-prolongation procedure reaches an $L^2$ error of $3.08\times10^{-16}$ at $N=M=36$. Second, Examples 2--5 recover two ODE-root matched convex branches for every tested subcritical parameter value; the branches are separated by their center depths and remain accepted under the weak-moment spectral residual and convexity criteria of \S5.4. Third, when these radial examples are followed closer to their terminal windows, the last two-root parameter and the single-root candidate differ by $10^{-11}$ to $10^{-9}$ in $\lambda$, and the final $N=20$, $M=12$ computations give one ODE-root matched convex branch at the candidate. The local branch diagrams for these four examples can be read as terminal transitions in which the shallow branch moves toward a nearly stationary deep branch. Example 6 is more demanding because the right-hand side depends on $\nabla u$, and it displays a different local geometry: with the unified $N/M$ ladder, two convex clusters persist through $\lambda=0.572756958007812$, with the two center depths approaching the fold from opposite sides; at $\lambda=0.572759628295898$, the accepted convex cases collapse to one convex cluster, and the radial shooting diagnostic finds no admissible root at $\lambda=0.572759723663330$. Within the present $(N,M)$ ladder and the radial shooting tolerance used here, this gives the observed fold window
+\[
+        0.5727596 < \lambda_\ast^{\rm obs} < 0.5727598
+\]
+for Example~6, where $\lambda_\ast^{\rm obs}$ is the numerical bracket and not the analytic $\lambda_\ast$.
+
+Taken together, these computations provide numerical support for the qualitative prediction of the multiplicity scenario of \S2: two ODE-root matched convex branches are observed below the fold, the branches collapse to one ODE-root matched representative near the observed terminal state, and the radial shooting diagnostic loses admissible roots beyond the bracket. The local geometry of the fold differs across right-hand sides: Examples 2--5 exhibit a one-sided approach toward a terminal state close to the deep branch, whereas Example 6 shows a more balanced approach toward an intermediate center depth. The conclusion remains numerical: it is based on ODE-root matching, weak-moment spectral residuals, grid residuals, clustering, and convexity diagnostics on a finite ladder of spectral levels, rather than on a theorem that exhausts all possible convex solutions or pins down $\lambda_\ast$ analytically.
+
+\section{Concluding Remarks}
+
+The numerical evidence presented in this paper is consistent with the qualitative critical-parameter scenario of Wang's 1992 multiplicity theorem on the six radial test problems considered: two ODE-root matched convex branches in the subcritical regime, a one-cluster representative at a numerically localized fold, and loss of admissible radial shooting roots beyond it. To produce this evidence we have developed weak-moment spectral-Galerkin discretizations of the Monge-Amp\`ere equation on the disk (and on rectangular domains, used to anchor the construction), and combined them with an anchored homotopy in coefficient space, a multi-level spectral prolongation, ODE-root seeding from a one-dimensional radial shooting problem, and a clustering-based branch-identification procedure. The local fold geometry observed in the experiments is not identical across right-hand sides: in the polynomial and exponential examples it is one-sided around a nearly stationary deep branch, whereas in the gradient-dependent prescribed-curvature example both branches move toward an intermediate center depth.
+
+The following limitations of this evidence should be acknowledged.
+\begin{enumerate}
+    \item The branch search is guided by a radial ODE shooting diagnostic; non-radial convex branches are outside the scope of this study.
+    \item The verification is example-by-example. We do not check the analytic hypotheses of \S2 on each right-hand side; the 1992 critical-parameter picture is used as a structural template.
+    \item The reported fold brackets reflect the resolution of the current $(N,M)$ ladder and the radial shooting tolerance, and digits inside the bracket should not be read as digits of $\lambda_\ast$ itself.
+\end{enumerate}
+
+Natural extensions of the present work include the search for non-radial convex branches, the continuation of $\lambda_\ast^{\rm obs}$ as a function of the analytic data in the right-hand side, and the application of the same pipeline to more general convex domains beyond the rectangle and the disk.
+
+
+%\vskip 0.2in
+%\noindent {\bf Data Availability} The datasets generated during and/or analysed during the current study are available from the corresponding author on reasonable request.
+\vskip 0.2in
+\noindent {\bf Declarations}\\
+\noindent {\bf Conflict of interest} The authors declared that they have no conflict of interest.
+%%-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------%%
+%\newpage
+\begin{thebibliography}{32}
+
+\bibitem{Awanou} G. Awanou. Standard finite elements for the numerical resolution of the elliptic Monge-Amp{\`e}re equations: classical solutions. IMA Journal of Numerical Analysis, 35(3): 1150-1166, 2015.
+
+\bibitem{Awanou2} G. Awanou. Standard finite elements for the numerical resolution of the elliptic Monge-Amp{\`e}re equation: Aleksandrov solutions. ESAIM: Mathematical Modelling and Numerical Analysis, 51(2): 707-725, 2017.
+
+\bibitem{B&M} C. Bernardi and Y. Maday. Spectral Methods, in Handbook of Numerical Analysis. Vol. 5, edited by P.  Ciarlet and J.  Lions, North-Holland, Amsterdam, 1997.
+
+  \bibitem{Berry} J. Benamou and Y. Brenier. Weak existence for the semigeostrophic equations formulated as a coupled Monge-Amp{\`e}re/transport problem. SIAM Journal on Applied Mathematics, 58(5): 1450-1461, 1998.
+
+  \bibitem{IT002} J. Benito, A. Garcia, L. Negreanu, et al. Solving Monge-Amp\`{e}re equation in 2D and 3D by generalized finite difference method. Engineering Analysis with Boundary Elements, 124(2): 52-63, 2021.
+
+  \bibitem{BK01} K. B{\"o}hmer and  R. Schaback. A meshfree method for solving the Monge-Amp\`{e}re equation. Numerical Algorithms, 82(2): 539-551, 2019.
+
+   \bibitem{Brenner}
+   S. Brenner and  L. Scott. The Mathematical Theory of Finite Element Methods,Third Edition, Springer, 2008.
+
+\bibitem{NM04} S. Brenner, T. Gudi, M. Neilan, et al. $C^0$ penalty methods for the fully nonlinear Monge-Amp\`{e}re equation. Mathematics of Computation, 80(276): 1979-1995, 2011.
+
+  \bibitem{NM02} S. Brenner and M. Neilan. Finite element approximations of the three dimensional Monge-Amp\`{e}re equation. ESAIM: Mathematical Modelling and Numerical Analysis, 46(5): 979-1001, 2012.
+
+  \bibitem{Caffarelli} L. Caffarelli and M. Milman. Monge-Amp{\`e}re equation: Applications to geometry and optimization. Contemporary Mathematics, 237, 226-226, 1999.
+
+  \bibitem{CC01} C. Canuto, M. Hussaini, A. Quarteroni, et al. Spectral Methods Fundamentals in Single Domains. Springer-Verlag, Berlin, 2006.
+
+  \bibitem{HC01}  H. Chen, X. Feng and Z.  Zhang. A recovery-based linear $C^0$ finite element method for a fourth-order singularly perturbed Monge-Amp\`{e}re equation. Advances in Computational Mathematics, 47(2): 1-37, 2021.
+
+  \bibitem{CS01} S. Chen, J. Shen, Z.  Zhang, et al. A spectrally accurate approximation to subdiffusion equations using the log orthogonal functions. SIAM Journal on Scientific Computing, 42(2): A849-A877, 2020.
+
+  \bibitem{CS02} S. Chen and J. Shen. Log orthogonal functions: approximation properties and applications. IMA Journal of Numerical Analysis, 42(1): 712-743, 2022.
+
+  \bibitem{CS03} S. Chen and Z.  Zhang. An exponential convergence approximation to singularly perturbed problems by Log orthogonal functions. Calcolo, 59(3): 1-23, 2022.
+
+  \bibitem{CS04} S. Chen and J. Shen. Enriched spectral methods and applications to problems with weakly singular solutions. Journal of Scientific Computing, 77(3): 1468-1489, 2018.
+
+  \bibitem{YC01} Y.  Chen and T. Tang. Spectral methods for weakly singular volterra integral equations with smooth solutions. Journal of Computational and Applied Mathematics, 233(4): 938-950, 2009.
+
+  \bibitem{DO01} O. Davydov and A. Saeed. Numerical solution of fully nonlinear elliptic equations by B{\"o}hmer's method. Journal of Computational and Applied Mathematics, 254, 43-54, 2013.
+
+  \bibitem{AD001} E.  Dean and R. Glowinski. Numerical methods for fully nonlinear elliptic equations of the Monge-Amp\`{e}re type. Computer Methods in Applied Mechanics and Engineering, 195(13-16): 1344-1386, 2006.
+
+  \bibitem{Evans} L. Evans. Partial differential equations and Monge-Kantorovich mass transfer. Current Developments in Mathematics, 1, 65-126, 1997.
+
+  \bibitem{XF06} X. Feng and T. Lewis. Nonstandard local discontinuous Galerkin methods for fully nonlinear second order elliptic and parabolic equations in high dimensions. Journal of Scientific Computing, 77(3): 1534-1565, 2018.
+
+       %Xiaobing Feng and Michael Neilan
+  \bibitem{XF01} X.  Feng and M. Neilan. Vanishing moment method and moment solutions for fully nonlinear second order partial differential equations. Journal of Scientific Computing, 38(1): 74-98, 2009.
+
+  \bibitem{XF02} X.  Feng and M. Neilan. Mixed finite element methods for the fully nonlinear Monge-Amp\`{e}re equation based on the vanishing moment method. SIAM Journal on Numerical Analysis, 47(2): 1226-1250, 2009.
+
+  \bibitem{XF03} X.  Feng and M. Neilan. Analysis of Galerkin methods for the fully nonlinear Monge-Amp\`{e}re equation. Journal of Scientific Computing, 47(3): 303-327, 2011.
+
+  \bibitem{XF04} X.  Feng, R. Glowinski and M. Neilan. Recent developments in numerical methods for fully nonlinear second order partial differential equations. SIAM  Review, 55(2): 205-267, 2013.
+
+  \bibitem{XF05} X.  Feng and M. Neilan. Finite element approximations of general fully nonlinear second order elliptic partial differential equations based on the vanishing moment method. Computers \& Mathematics with Applications, 68(12): 2182-2204, 2014.
+
+  \bibitem{Feng01}
+   X. Feng, and M. Neilan. Convergence of a fourth-order singular perturbation of the $n$-dimensional radially symmetric  Monge-Amp\`{e}re equation. Applicable Analysis, 93(8): 1626--1646, 2013.
+
+
+  \bibitem{Mak} U. Frisch, S. Matarrese, R. Mohayaee, et al. A reconstruction of the initial conditions of the universe by optimal mass transportation. Nature, 417(6886): 260-262, 2002.
+
+  \bibitem{FBD01} B. Froese. A numerical method for the elliptic Monge-Amp{\`e}re equation with transport boundary conditions. SIAM Journal on Scientific Computing, 34(3): A1432-A1459, 2012.
+
+  \bibitem{FBD02} B.  Froese and A.  Oberman. Fast finite difference solvers for singular solutions of the elliptic Monge-Amp{\`e}re equation. Journal of Computational Physics, 230(3): 818-834, 2011.
+
+
+  \bibitem{HJ001} D. Gallistl and N.  Tran. Convergence of a regularized finite element discretization of the two-dimensional Monge-Amp{\`e}re equation. Mathematics of Computation, 92(342): 1467-1490, 2023.
+
+  {\color{blue} \bibitem{Gilbarg2001} D. Gilbarg and N. S. Trudinger. Fully Nonlinear Equations, in: Elliptic Partial Differential Equations of Second Order, Springer, Berlin, Heidelberg, Ch. 17, pp. 441--590, 2001. }
+
+ \bibitem{BG} B. Guo. Spectral Methods and Their Applications. World Scientific, Singapore, 1998.
+
+  \bibitem{BG2010}   B. Guo, and H. Jia. Spectral method on quadrilaterals. Mathematics of Computation, 79: 2237-2264, 2010.
+
+ \bibitem{Cristian01} Cristian E. Guti\'{e}rrez. The Monge-Amp{\`e}re Equation, Progress in Nonlinear Differential Equations and their Applications. vol. 89, Birkh\"{a}user/Springer, 2016.
+
+  \bibitem{HBF01} B. Hamfeldt and J. Lesniewski. Convergent finite difference methods for fully nonlinear elliptic equations in three dimensions. Journal of Scientific Computing, 90(1): 1-36, 2021.
+
+   \bibitem{John} U. John. On the second boundary value problem for equations of Monge-Amp\`{e}re type. Journal reine angewandte Mathematik, 487: 115-124, 1997.
+
+ \bibitem{IT003} M.  Lai and J. Lee. Trivariate spline collocation methods for numerical solution to 3D Monge-Amp{\`e}re equation. Journal of Scientific Computing, 95(2): 1-29, 2023.
+
+% {\color{blue} \bibitem{Lei2021}  N. Lei and X. Gu. Optimal Transportation Theory and Computation. Higher Education Press, Beijing, 2021.}
+
+  \bibitem{LQ01} Q. Li and Z. Liu. Solving the 2D elliptic Monge-Amp\`{e}re equation by a Kansa's method. Acta Mathematicae Applicatae Sinica, English Series, 33(2): 269-276, 2017.
+
+  \bibitem{LW13} Z. Li and Z. Wang. Pseudospectral methods for computing the multiple solutions of the Lane-Emden equation. Journal of Computational Physics, 255: 407-421, 2013.
+
+  \bibitem{ LJ01} J. Liu , B.  Froese, A. Oberman, et al. A multigrid scheme for 3D Monge-Amp{\`e}re equations. International Journal of Computer Mathematics, 94(9): 1850-1866, 2017.
+
+  \bibitem{IT001} Z.  Liu and Q.  Xu. On multiscale RBF collocation methods for solving the Monge-Amp{\`e}re equation. Mathematical Problems in Engineering, 20(1): 1-10, 2020.
+
+  \bibitem{NM03} M. Neilan. A nonconforming Morley finite element method for the fully nonlinear Monge-Amp{\`e}re equation. Numerische Mathematik, 115(3): 371-394, 2010.
+
+  \bibitem{NM01} M. Neilan. Quadratic finite element approximations of the Monge-Amp{\`e}re equation. Journal of Scientific Computing, 54(1): 200-226, 2013.
+
+   \bibitem{Oliker} V.  Oliker and L.  Prussner. On the numerical solution of the equation $ \frac{\partial^2 u}{\partial x^2}\frac{\partial^2 z}{\partial y^2}-(\frac{\partial^2 z}{\partial x \partial y})^2=f$ and its discretizations. Numerische Mathematik, 54, 271-293, 1989.
+
+ \bibitem{Schwab}  C. Schwab. P- and Hp- Finite Element Methods Theory and Applications in Solid and Fluid Mechanics. Clarendon Press, Oxford,  1998.
+
+  \bibitem{SJ01} J. Shen. Efficient spectral-Galerkin method I. Direct solvers of second and fourth order equations using Legendre polynomials. SIAM Journal on Scientific Computing, 15(6): 1489-1505, 1994.
+
+  \bibitem{JS02}J. Shen, T. Tang and L.  Wang. Spectral Methods, Algorithms, Analysis and Applications. Springer Science \& Business Media, New York, 2011.
+
+  \bibitem{JS03} J. Shen and L. Wang. Error analysis for mapped Legendre spectral and pseudospectral methods. SIAM Journal on Numerical Analysis, 42(1): 326-349, 2004.
+
+  \bibitem{SMW} M. Sulman, F. Williams and D. Russell. An efficient approach for the numerical solution of the Monge-Amp\`{e}re equation. Applied Numerical Mathematics, 61(3): 298-307, 2011.
+
+  \bibitem{TZ01} Z. Tang, E. Tohidi and F. He. Generalized mapped nodal Laguerre spectral collocation method for Volterra delay integro-differential equations with noncompact kernels. Computational and Applied Mathematics, 39(4): 1-22, 2020.
+
+ \bibitem{Trudinger}  N. Trudinger.  Lectures on Fully Nonlinear PDEs in Geometry. Australian National University,  2004.
+
+   \bibitem{Wang1992} X.-J. Wang. Existence of multiple solutions to the equations of Monge-Amp\`{e}re type. Journal of Differential Equations, 100(1): 95--118, 1992.
+
+   \bibitem{WLL01}  L. Wang and J. Shen. Error analysis for mapped Jacobi spectral methods. Journal of Scientific Computing, 24(2): 183-218, 2005.
+
+   \bibitem{HWR01} Y. Wang, W. Hao and G. Lin. Two-level spectral methods for nonlinear elliptic equations with multiple solutions. SIAM Journal on Scientific Computing, 40(4): B1180-B1205, 2018.
+
+   \bibitem{Yu2016} X. Yu, B. Guo. Spectral method for fourth-order problems on quadrilaterals. Journal of Scientific Computing, 66(2) : 477-503, 2016.
+
+
+
+
+   \end{thebibliography}
+\bibliographystyle{plain}
+\end{document}
+
+
+
+
+
+
+
+
+
